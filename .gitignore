@@ -1,0 +1,17 @@
+# Secretos y datos locales: nunca al repo público
+.env
+.env.*
+!.env.example
+var/
+*.db
+oauth_*.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
