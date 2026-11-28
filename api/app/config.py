@@ -35,6 +35,18 @@ class Ajustes(BaseSettings):
     intervalo_sondeo_s: float = 20
     simulado_demora_s: float = 2.0
 
+    # Fechas de vencimientos, proyecciones y metas.
+    zona_horaria: str = "America/Bogota"
+
+    # IA: ninguna | api (API de Claude, ANTHROPIC_API_KEY) | cli (suscripción de Claude Code en la máquina).
+    ia_proveedor: Literal["ninguna", "api", "cli"] = "ninguna"
+    ia_modelo: str = "claude-opus-5-5"
+    ia_esfuerzo: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
+    ia_timeout_s: float = 180
+
+    # Sembrar datos de demostración (persona, obligaciones, facturas, un grupo) al arrancar en modo simulado.
+    sembrar_demo: bool = True
+
 
 @lru_cache
 def ajustes() -> Ajustes:

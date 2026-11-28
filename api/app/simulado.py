@@ -54,9 +54,9 @@ class BeloSimulado:
         self.azar = random.Random(semilla)
         self.precios = dict(PRECIOS_BASE)
         self.saldos: dict[str, Decimal] = {
-            "USDT": Decimal("25"),
-            "USDC": Decimal("10"),
-            "COLt": Decimal("150000"),
+            "USDT": Decimal("1450"),
+            "USDC": Decimal("200"),
+            "COLt": Decimal("380000"),
             "ARGt": Decimal("0"),
         }
         self.ganado: dict[str, Decimal] = {"USDT": Decimal("0.42"), "COLt": Decimal("1830")}

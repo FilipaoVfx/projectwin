@@ -1,29 +1,15 @@
 """Recorre el flujo completo contra el Belo simulado: cobro → propuesta → tu OK → firma en Belo → listo."""
 
-import os
-import tempfile
+import pytest
 
-os.environ.update(
-    PULSO_MODO="simulado",
-    PULSO_DIR_DATOS=tempfile.mkdtemp(prefix="pulso-test-"),
-    PULSO_SIMULADO_DEMORA_S="0",
-    PULSO_INTERVALO_SONDEO_S="3600",
-    PULSO_CLAVE_API="clave-de-prueba",
-)
-
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app.belo import parsear_error  # noqa: E402
-from app.formato import fmt  # noqa: E402
-from app.main import app  # noqa: E402
-
-CLAVE = {"X-Pulso-Clave": "clave-de-prueba"}
+from app.belo import parsear_error
+from app.formato import fmt
+from conftest import CLAVE, arrancar
 
 
 @pytest.fixture(scope="module")
 def api():
-    with TestClient(app) as c:
+    with arrancar(sembrar=False) as c:
         yield c
 
 
@@ -32,7 +18,7 @@ def saldo(api, moneda):
 
 
 def test_pide_clave(api):
-    assert api.get("/cuenta/saldos").status_code == 401
+    assert api.get("/cuenta/saldos", headers={"X-Pulso-Clave": "otra"}).status_code == 401
     assert api.get("/salud").json()["modo"] == "simulado"
 
 

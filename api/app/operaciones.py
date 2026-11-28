@@ -153,6 +153,10 @@ class Flujo:
         self.max_desvio = max_desvio
         self.pausa_vigilancia_s = pausa_vigilancia_s
         self._tareas: dict[str, asyncio.Task] = {}
+        # Ganchos: se llaman con la operación cada vez que cambia (auditoría, obligaciones pagadas, aportes…).
+        self.oyentes: list = []
+        # Se llama con (par, precio) cada vez que Belo cotiza una conversión (alimenta las tasas de cambio).
+        self.al_cotizar = None
 
     def _anotar(self, op: dict, nota: str) -> None:
         op["historial"].append({"momento": ahora_iso(), "estado": op["estado"], "nota": nota})
@@ -161,12 +165,19 @@ class Flujo:
     def _guardar(self, op: dict) -> dict:
         self.almacen.guardar(op)
         self.bus.publicar("operacion", op)
+        for oyente in self.oyentes:
+            try:
+                oyente(op)
+            except Exception as e:  # noqa: BLE001 — un gancho roto no debe frenar la operación
+                log.warning("Un oyente de operaciones falló: %s", e)
         return op
 
     async def _cotizar(self, op: dict) -> None:
         previa_tool, _ = _herramientas(op["tipo"])
         previa = await self.belo.llamar(previa_tool, _argumentos_cotizacion(op["solicitud"]))
         op["cotizacion"] = _normalizar_cotizacion(op["solicitud"], previa)
+        if op["tipo"] == "conversion" and previa.get("price") and self.al_cotizar:
+            self.al_cotizar(op["solicitud"]["par"], previa["price"])
         op["reglas"] = self.pacto.evaluar(op)
         op["explicacion"] = explicar(op)
 
@@ -182,6 +193,7 @@ class Flujo:
             "estado": "propuesta",
             "solicitud": solicitud,
             "agente": solicitud.get("agente"),
+            "referencia": solicitud.get("referencia"),
             "creada": ahora_iso(),
             "historial": [],
             "belo": None,
@@ -195,7 +207,7 @@ class Flujo:
             self._anotar(op, "Cotizada. Espera tu OK.")
         return self._guardar(op)
 
-    async def aprobar(self, op_id: str) -> dict:
+    async def aprobar(self, op_id: str, por: str = "persona") -> dict:
         op = self.almacen.obtener(op_id)
         if op["estado"] != "esperando_tu_ok":
             raise Conflicto(f"La operación está en «{op['estado']}» y no se puede aprobar.")
@@ -220,7 +232,13 @@ class Flujo:
             "enlace_aprobacion": buscar_enlace(respuesta),
         }
         op["estado"] = "esperando_belo"
-        self._anotar(op, "Aprobaste en Pulso. Falta tu firma en Belo (notificación en la app o enlace con código).")
+        op["aprobada_por"] = por
+        self._anotar(
+            op,
+            "Aprobaste en Pulso. Falta tu firma en Belo (notificación en la app o enlace con código)."
+            if por == "persona"
+            else "El agente la aprobó dentro de su autonomía. Falta tu firma en Belo.",
+        )
         self._guardar(op)
         self.vigilar(op["id"])
         return op

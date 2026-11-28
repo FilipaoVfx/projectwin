@@ -29,3 +29,11 @@ def leer_iso(texto: str | None) -> datetime | None:
         return datetime.fromisoformat(texto.replace("Z", "+00:00"))
     except ValueError:
         return None
+
+
+def txt(valor, decimales: int = 2) -> str:
+    """Decimal → texto con decimales fijos. Los montos viajan siempre como texto, nunca como float."""
+    from decimal import ROUND_HALF_UP
+
+    d = Decimal(str(valor if valor not in (None, "") else 0))
+    return str(d.quantize(Decimal(1).scaleb(-decimales), rounding=ROUND_HALF_UP))

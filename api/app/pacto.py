@@ -18,13 +18,15 @@ PACTO_INICIAL = {
     "monedas_protegidas": [],
     # Si hay destinos en la lista, solo se puede enviar a ellos.
     "destinos_permitidos": [],
+    # Qué tipos de operación puede proponer el agente.
+    "tipos_permitidos": ["conversion", "transferencia"],
 }
 
 
 class Pacto:
     def __init__(self, ruta: Path) -> None:
         self.ruta = ruta
-        self.datos = json.loads(ruta.read_text()) if ruta.exists() else dict(PACTO_INICIAL)
+        self.datos = {**PACTO_INICIAL, **(json.loads(ruta.read_text()) if ruta.exists() else {})}
 
     def guardar(self, datos: dict) -> dict:
         self.datos = {**PACTO_INICIAL, **datos}
@@ -33,13 +35,19 @@ class Pacto:
 
     def evaluar(self, op: dict) -> list[dict]:
         p = self.datos
-        resultado = [
-            {
-                "regla": "agente_activo",
-                "ok": not p["pausado"],
-                "detalle": "El agente está pausado: no puede proponer movimientos." if p["pausado"] else "El agente está activo.",
-            }
-        ]
+        resultado = []
+        # La pausa frena al agente, no a la persona: sus operaciones manuales (sin `agente`) siguen.
+        if op.get("agente"):
+            resultado.append(
+                {
+                    "regla": "agente_activo",
+                    "ok": not p["pausado"],
+                    "detalle": "El agente está pausado: no puede proponer movimientos." if p["pausado"] else "El agente está activo.",
+                }
+            )
+        permitidos = p.get("tipos_permitidos", PACTO_INICIAL["tipos_permitidos"])
+        if op["tipo"] not in permitidos:
+            resultado.append({"regla": "tipo_permitido", "ok": False, "detalle": f"Tu pacto no permite operaciones de tipo «{op['tipo']}»."})
         for salida in op["cotizacion"]["sale"]:
             moneda, monto = salida["moneda"], Decimal(salida["monto"])
             if moneda in p["monedas_protegidas"]:

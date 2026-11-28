@@ -1,126 +1,120 @@
-# API intermedia con Belo
+# API intermedia de Pulso con Belo
 
-La interfaz habla con esta API y esta API habla con el [MCP de Belo](https://b2b.belo.app/mcp). Aquí viven tres cosas que la interfaz no tiene que resolver:
+La interfaz habla con esta API y esta API habla con el [MCP de Belo](https://b2b.belo.app/mcp). Resuelve lo que la interfaz no debería resolver sola:
 
-1. **El login con Belo** (OAuth con registro dinámico y PKCE). La persona inicia sesión en la página de Belo, nunca en la nuestra.
-2. **La autorización de cada operación.** Nada se confirma en Belo sin el OK explícito de la persona en Pulso, y después Belo pide su propia firma.
-3. **El pacto.** Son reglas deterministas (topes, monedas protegidas, destinos permitidos) que frenan una operación antes de llegar a Belo. La IA propone y el pacto decide.
+| Capa | Qué hace | Guía |
+|---|---|---|
+| **Conexión y operaciones** | Login con Belo (OAuth), cotizar → OK de la persona → firma en Belo, y un **pacto** de reglas que la IA no puede saltarse | [operaciones-y-pacto.md](docs/operaciones-y-pacto.md) |
+| **Agente económico** | Evalúa, recomienda, propone según su autonomía, simula, conversa y explica cada decisión | [agente.md](docs/agente.md) |
+| **Gemelo digital económico** | Resumen consolidado, proyección de caja, obligaciones, ingresos, metas, escenarios, lo realmente libre y optimización | [gemelo.md](docs/gemelo.md) |
+| **Captura e inflación personal** | Factura (foto o PDF), texto, correo y calendario convertidos en datos; cesta e índice de precios propio | [captura-consumo.md](docs/captura-consumo.md) |
+| **Ahorro grupal** | Grupos con reglas, aportes trazables, retiros por mayoría, salidas y proyección de metas | [grupos.md](docs/grupos.md) |
 
-Documentación interactiva: **`/docs`** (Swagger). Esquema OpenAPI: `/openapi.json`.
+**La especificación del equipo manda.** Las 45 rutas de las secciones B, C, D y 6 están implementadas tal cual se pidieron; la relación ruta por ruta está en [trazabilidad.md](docs/trazabilidad.md).
 
-## Correrla
+Más guías:
+- [arquitectura.md](docs/arquitectura.md): diagrama, principios, módulos, persistencia y seguridad.
+- [errores.md](docs/errores.md): catálogo de errores.
+- [ia.md](docs/ia.md): qué hace la IA, cómo se configura y qué datos salen.
+- [demo.md](docs/demo.md): guion de la demo.
+- [openapi.json](docs/openapi.json): esquema para generar tipos.
+
+## Correrla en 1 minuto
 
 ```bash
 cd api
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env          # PULSO_MODO=simulado para empezar
+cp .env.example .env                      # modo simulado, con datos de demo
 .venv/bin/uvicorn app.main:app --port 8760 --reload
-.venv/bin/python -m pytest -q # flujo completo contra el Belo simulado
 ```
 
-**Modos:**
-- `simulado`: tiene las mismas 18 herramientas, los mismos nombres y la misma forma de respuesta que Belo, pero no mueve dinero. Úsalo para construir la interfaz.
-- `real`: habla con el MCP de Belo y **mueve dinero real**, porque Belo no tiene sandbox. Usa montos chicos.
+En Windows la ruta es `.venv\Scripts\` en vez de `.venv/bin/`.
 
-## Autenticación de la interfaz
+- **Documentación interactiva:** <http://localhost:8760/docs> (Swagger) y <http://localhost:8760/redoc>.
+- **Tipos para TypeScript:** `npx openapi-typescript docs/openapi.json -o api.d.ts`.
+- **Pruebas:** `.venv/bin/python -m pytest -q` (49 pruebas, todas en modo simulado y sin IA).
 
-Si `PULSO_CLAVE_API` tiene valor, todas las rutas (menos `/salud`) piden la cabecera `X-Pulso-Clave`. Las rutas que se abren desde el navegador (`/auth/conectar` y `/eventos`) también la aceptan como `?clave=`.
+## Modos
 
-## Rutas
-
-| Método | Ruta | Para qué |
+| | `simulado` | `real` |
 |---|---|---|
-| GET | `/salud` | `{ok, modo, conectado}` |
-| GET | `/auth/estado` | ¿Hay una cuenta Belo conectada? Muestra permisos y vencimiento |
-| GET | `/auth/conectar?volver=<url>` | Redirige al login de Belo y, al terminar, vuelve a `volver?belo=conectado` (con `formato=json` devuelve `{url}`) |
-| POST | `/auth/desconectar` | Olvida el token |
-| GET | `/cuenta/saldos` | `[{moneda, nombre, disponible, rendimiento_anual, ganado}]` |
-| GET | `/cuenta/movimientos?moneda&tipo&desde&hasta&pagina&limite` | `{movimientos: [...], paginacion}` |
-| GET | `/cuenta/movimientos/{id}` | Un movimiento con su recibo |
-| GET | `/cuenta/contactos?buscar=` | Agenda de Belo (belotags y cuentas) |
-| GET | `/cuenta/redes/{moneda}` | Redes de envío con mínimo y comisión; sirve para comparar rutas |
-| GET / PUT | `/pacto` | Leer y cambiar las reglas |
-| POST | `/operaciones` | **Proponer** una conversión o una transferencia (cotiza y no mueve nada) |
-| GET | `/operaciones` | Historial de operaciones de Pulso |
-| GET | `/operaciones/{id}` | Ver una operación; si está esperando a Belo, la sincroniza |
-| POST | `/operaciones/{id}/aprobar` | **El OK de la persona.** Recotiza si venció y confirma en Belo |
-| POST | `/operaciones/{id}/rechazar` | La persona dice que no |
-| GET | `/eventos` | SSE en vivo, ver abajo |
-| POST | `/vigia/ahora` | Consultar Belo ya, sin esperar el intervalo |
-| GET | `/belo/herramientas` | Lista de herramientas del MCP (para explorar) |
-| POST | `/belo/consultar/{herramienta}` | Llamar una herramienta **de solo lectura** tal cual |
-| POST | `/simulado/deposito` | *(solo simulado)* Simular que entra un cobro |
-| POST | `/simulado/transacciones/{id}/aprobar\|rechazar` | *(solo simulado)* Hacer de la app de Belo |
+| Belo | Mismas 18 herramientas, mismos nombres y misma forma de respuesta, sin dinero | MCP de Belo con la cuenta de la persona: **dinero real**, sin sandbox |
+| Datos | La persona de demo (Valentina) se siembra sola | Vacíos: los carga la persona |
+| Firma en Belo | `/simulado/aprobar/{id}` o `POST /simulado/transacciones/{id}/aprobar` | Notificación en la app de Belo o enlace con código por correo |
+| Cobros | `POST /simulado/deposito` | Los detecta el vigía en los movimientos |
 
-## Operaciones
+Para conectar una cuenta real: `PULSO_MODO=real`, `GET /auth/conectar` y login en Belo. Hace falta una cuenta verificada y habilitada para el MCP; los detalles están en [operaciones-y-pacto.md](docs/operaciones-y-pacto.md).
 
-```jsonc
-// POST /operaciones — conversión: vender 5 USDC por pesos colombianos
-{"tipo": "conversion", "par": "USDC/COLt", "lado": "SELL", "moneda_monto": "USDC", "monto": "5",
- "motivo": "Pagar el arriendo", "agente": "ruteador"}
+## Convenciones
 
-// POST /operaciones — transferencia por belotag (gratis e inmediata entre cuentas Belo)
-{"tipo": "transferencia", "destino": "ana.demo", "tipo_destino": "BELOTAG", "moneda": "USDT", "monto": "1",
- "motivo": "Mitad del hosting", "agente": "ruteador"}
-```
+- **Montos como texto**, con punto decimal: `"1250.50"`. Nunca como número. Las respuestas también los devuelven como texto.
+- **Fechas** `AAAA-MM-DD`; instantes ISO 8601 en UTC (`2026-11-28T21:14:21Z`).
+- **Monedas** como las nombra Belo: `USDT`, `USDC`, `COLt`, `ARGt`, `BRAt`, `MEXt`… No existe «USD».
+- **Errores** como `{error, mensaje}`, con el `mensaje` en español y listo para mostrar ([errores.md](docs/errores.md)).
+- **Autenticación:** con `PULSO_CLAVE_API` definida, todas las rutas salvo `/salud` piden `X-Pulso-Clave`. `/eventos` y `/auth/conectar` también aceptan `?clave=`, porque se abren desde el navegador.
 
-Los montos siempre van **como texto** (`"5"`, `"0.5"`), nunca como número.
+## Mapa de rutas
 
-Respuesta (resumida):
-
-```jsonc
-{
-  "id": "9f2c1a7b3e10",
-  "tipo": "transferencia",
-  "estado": "esperando_tu_ok",
-  "agente": "ruteador",
-  "cotizacion": {
-    "sale":  [{"moneda": "USDT", "monto": "1.000000"}],
-    "entra": {"moneda": "USDT", "monto": "1.000000", "destino": "ana.demo", "via": "BELOTAG"},
-    "precio_texto": null, "comision": "0", "vence": "2026-11-28T17:05:30Z"
-  },
-  "reglas": [{"regla": "tope_por_operacion", "ok": true, "detalle": "Saldrían 1 USDT; tu tope por operación es 20 USDT."}],
-  "explicacion": "Enviar 1 USDT a ana.demo por belotag, sin comisión. Sale de tu saldo: 1 USDT. Motivo: Mitad del hosting. Cumple tu pacto.",
-  "belo": null,
-  "historial": [{"momento": "…", "estado": "esperando_tu_ok", "nota": "Cotizada. Espera tu OK."}]
-}
-```
-
-### Estados
-
-```
-propuesta ─▶ bloqueada                     el pacto la frena (reglas[].ok = false)
-   │
-   ▼
-esperando_tu_ok ─▶ rechazada               la persona dice que no
-   │  POST /aprobar
-   ▼
-esperando_belo ─▶ vencida | rechazada_en_belo
-   │  la persona firma en Belo: notificación en la app de Belo o belo.enlace_aprobacion + código por correo (15 min)
-   ▼
-en_proceso ─▶ completada | fallida
-```
-
-- **Al aprobar:** las cotizaciones de Belo duran unos 30 segundos. Si venció, la API recotiza. Si el monto cambió más de 2 %, la operación sigue en `esperando_tu_ok` con la cotización nueva y una nota en `historial`, y hay que mostrarla y aprobar otra vez.
-- **En `esperando_belo`:** si `belo.enlace_aprobacion` tiene valor, hay que mostrarlo como botón. Si la cuenta es la misma que conectó, la notificación llega directo a la app de Belo.
-- **Errores:** llegan siempre como `{error, mensaje}`, y `mensaje` ya está listo para mostrarle a la persona. Por ejemplo, 422 `insufficient_funds` devuelve "No te alcanza el saldo para esta operación.". Un 401 `no_conectado` quiere decir que hay que enviar a la persona a `/auth/conectar`.
+| Módulo | Rutas |
+|---|---|
+| Estado y conexión | `GET /salud` · `GET /auth/estado` · `GET /auth/conectar` · `POST /auth/desconectar` |
+| Cuenta (Belo, lectura) | `GET /cuenta/saldos` · `/cuenta/movimientos[/{id}]` · `/cuenta/contactos` · `/cuenta/redes/{moneda}` |
+| Pacto y operaciones | `GET/PUT /pacto` · `POST/GET /operaciones` · `GET /operaciones/{id}` · `POST /operaciones/{id}/aprobar` · `/rechazar` |
+| **B. Agente** | `GET /agente/estado` · `POST /agente/activar` · `/pausar` · `/conversar` · `/evaluar` · `/simular` · `GET /agente/decisiones[/{id}]` · `GET/PUT /agente/permisos` · `GET /agente/recomendaciones` (+ `/{id}/aceptar`, `/{id}/descartar`) · `GET /agente/auditoria` |
+| **C. Gemelo** | `GET/PUT /perfil` · `GET /economia/resumen` · `/proyeccion` · `/disponibilidad` · `GET/POST /economia/obligaciones` · `/ingresos-esperados` · `/metas` · `/eventos` (+ `PUT/DELETE` por id) · `POST /economia/escenarios` · `/optimizar` |
+| **D. Captura y consumo** | `POST /captura/factura` · `/texto` · `/correo` · `/calendario` · `GET /consumo/productos` · `/cesta` · `/precios` · `/inflacion` · `/facturas` |
+| **6. Grupos** | `POST/GET /grupos` · `GET/PUT /grupos/{id}` · `POST …/invitar` · `/aceptar` · `GET …/miembros` · `POST …/metas` · `GET/POST …/aportes` · `PUT …/reglas` · `POST …/optimizar` · `GET …/proyeccion` · `POST …/retiros` (+ `/{rid}/votar`) · `POST …/salir` |
+| Eventos en vivo | `GET /eventos` (SSE) · `POST /vigia/ahora` |
+| Exploración del MCP | `GET /belo/herramientas` · `POST /belo/consultar/{herramienta}` (solo lectura) |
+| Solo simulado | `POST /simulado/deposito` · `/sembrar` · `/transacciones/{id}/{aprobar\|rechazar}` · `GET /simulado/aprobar/{id}` |
 
 ## Eventos en vivo (SSE)
 
 ```js
 const ev = new EventSource(`${API}/eventos?clave=${CLAVE}`);
-ev.addEventListener("operacion",  e => /* cambió una operación: JSON.parse(e.data).datos */ {});
-ev.addEventListener("movimiento", e => /* entró o salió plata en Belo (feed vivo) */ {});
-ev.addEventListener("saldos",     e => /* los saldos cambiaron */ {});
-ev.addEventListener("pacto",      e => {});
-ev.addEventListener("conexion",   e => {});
+ev.addEventListener("operacion", (e) => { const { datos } = JSON.parse(e.data); /* cambió una operación */ });
+ev.addEventListener("movimiento", (e) => { /* entró o salió plata en Belo */ });
 ```
 
-Cada evento llega como `{tipo, momento, datos}`. El MCP de Belo no tiene webhooks: un vigía consulta movimientos y saldos cada `PULSO_INTERVALO_SONDEO_S` segundos.
+Cada evento llega como `{tipo, momento, datos}`. Los tipos son:
 
-## Lo que el MCP de Belo permite (y lo que no)
+| Grupo | Tipos |
+|---|---|
+| Operaciones y Belo | `operacion`, `movimiento`, `saldos`, `conexion` |
+| Agente | `decision`, `evaluacion`, `agente`, `auditoria` |
+| Datos de la persona | `pacto`, `evento_economico`, `grupo` |
 
-- **Sí:** consultar saldos (con su rendimiento), movimientos y contactos; cotizar y confirmar conversiones, transferencias (belotag, cripto, CVU/CBU/alias en Argentina) y pagos Pix.
-- **No:** mover plata de las alcancías, tarjetas (en cuentas personales), operaciones programadas y webhooks. "Ahorrar" se hace convirtiendo a una moneda que rinde.
-- **Monedas:** `USDT`, `USDC`, `ARGt`, `COLt`, `BRAt`, `MEXt`, `CHLt`, `PERt`, `BOLt`, `BTC`, `ETH` y `SOL`. No existe "USD": los dólares son `USDT` o `USDC`.
-- **Sin saldo no se puede cotizar**, porque Belo valida el saldo antes de dar precio.
+## Estructura
+
+```
+api/
+├── app/
+│   ├── main.py          arranque, rutas base y errores
+│   ├── agente.py        B · agente económico (reglas R1–R7, autonomía, decisiones)
+│   ├── economia.py      C · gemelo digital económico
+│   ├── captura.py       D · captura inteligente e inflación personal
+│   ├── grupos.py        6 · ahorro grupal
+│   ├── operaciones.py   ciclo de vida de una operación
+│   ├── pacto.py         reglas deterministas
+│   ├── oauth.py         login con Belo
+│   ├── belo.py          cliente MCP real y normalizadores
+│   ├── simulado.py      Belo simulado
+│   ├── ia.py            proveedores de IA (ninguna, api, cli)
+│   ├── tasas.py         tasas de cambio con su fuente
+│   ├── almacen.py       documentos JSON sobre SQLite
+│   ├── eventos.py       SSE y vigía de movimientos
+│   ├── estado.py        piezas compartidas y auditoría
+│   ├── demo.py          persona de demostración
+│   ├── formato.py       montos y fechas
+│   └── config.py        ajustes (variables PULSO_*)
+├── docs/                guías y openapi.json
+├── tests/               49 pruebas
+├── .env.example
+└── requirements.txt
+```
+
+## Límites conocidos
+
+- **Una sola cuenta Belo por instancia.** En los grupos, los demás integrantes se identifican por su belotag (ver el modelo de custodia en [grupos.md](docs/grupos.md)).
+- **Lo que el MCP de Belo no permite**, como alcancías, pagos programados o webhooks, se resuelve dentro de Pulso y se dice explícitamente.
+- **Modo real sin probar en vivo.** Ya se verificó contra Belo el login (registro del cliente y página de autorización) y el manejo de un token inválido. Faltan dos supuestos por confirmar con la primera cotización real: cómo vienen `baseAmount` y `quoteAmount` en un `SELL`, y el nombre del campo del enlace de aprobación.
