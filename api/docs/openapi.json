@@ -4091,6 +4091,85 @@
         }
       }
     },
+    "/auth/completar": {
+      "post": {
+        "tags": [
+          "conexión"
+        ],
+        "summary": "Completar el login pegando la dirección de retorno",
+        "description": "Para cuando Belo no puede volver directo a la API (solo acepta localhost o dominios que autoriza).",
+        "operationId": "auth_completar_auth_completar_post",
+        "parameters": [
+          {
+            "name": "x-pulso-clave",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Pulso-Clave"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Completar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/pegar": {
+      "get": {
+        "tags": [
+          "conexión"
+        ],
+        "summary": "Página para pegar la dirección de retorno del login",
+        "operationId": "auth_pegar_auth_pegar_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/desconectar": {
       "post": {
         "tags": [
@@ -4949,6 +5028,81 @@
         }
       }
     },
+    "/eventos/recientes": {
+      "get": {
+        "tags": [
+          "eventos"
+        ],
+        "summary": "Eventos por consulta con espera (funciona detrás de cualquier proxy)",
+        "description": "Alternativa a SSE para entornos que no permiten streaming (como los túneles rápidos de Cloudflare).\nBucle de la interfaz: `cursor = 0` → `GET /eventos/recientes?desde=cursor` → procesar `eventos` → `cursor = respuesta.cursor` → repetir.",
+        "operationId": "eventos_recientes_eventos_recientes_get",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Último `id` de evento que ya tienes (0 = los recientes)",
+              "default": 0,
+              "title": "Desde"
+            },
+            "description": "Último `id` de evento que ya tienes (0 = los recientes)"
+          },
+          {
+            "name": "espera",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 0,
+              "description": "Segundos a esperar si no hay nada nuevo",
+              "default": 25,
+              "title": "Espera"
+            },
+            "description": "Segundos a esperar si no hay nada nuevo"
+          },
+          {
+            "name": "x-pulso-clave",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Pulso-Clave"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/vigia/ahora": {
       "post": {
         "tags": [
@@ -5677,6 +5831,20 @@
         ],
         "title": "Cambio",
         "description": "Un cambio hipotético para escenarios y simulaciones."
+      },
+      "Completar": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "La dirección completa en la que terminó el navegador después del login (…/auth/callback?code=…&state=…)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "Completar"
       },
       "Conversar": {
         "properties": {

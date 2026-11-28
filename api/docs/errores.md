@@ -19,6 +19,10 @@ Todos los errores llegan con la misma forma:
 | 403 | `sin_permiso` | Votar un retiro sin ser administrador (cuando la regla es `administrador`) | Ocultar el botón |
 | 404 | `no_encontrado` | No existe la operación, obligación, meta, grupo, integrante… | Refrescar la lista |
 | 404 | `invitacion_invalida` | El token de invitación no existe o ya se usó | Pedir una invitación nueva |
+| 409 | `login_vencido` | `/auth/completar` con un login que ya se usó, venció (30 min) o es de antes de un reinicio | Pedir un enlace nuevo en `/auth/conectar` |
+| 422 | `url_invalida` | `/auth/completar` con una dirección sin `code` y `state` | Copiar la dirección completa de la barra |
+| 400 | `belo_rechazo` | La persona canceló o Belo rechazó el login | Volver a intentar |
+| 502 | `canje_fallido` | Belo no entregó el token | Volver a intentar el login |
 | 404 | `solo_simulado` | Una ruta `/simulado/*` en modo real | Nada |
 | 409 | `conflicto` | Aprobar o rechazar una operación o recomendación que no está en el estado correcto; aportar como integrante inactivo | Refrescar y mostrar el estado actual |
 | 409 | `salida_no_permitida` | Las reglas del grupo no permiten salir | Mostrar la regla |

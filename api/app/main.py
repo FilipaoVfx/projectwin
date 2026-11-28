@@ -170,7 +170,67 @@ async def auth_conectar(volver: str | None = None, formato: Literal["redirigir",
     if ajustes().modo == "simulado":
         raise HTTPException(400, {"error": "modo_simulado", "mensaje": "En modo simulado no hace falta conectar."})
     url = await e.oauth.url_autorizacion(volver or ajustes().url_ui)
-    return {"url": url} if formato == "json" else RedirectResponse(url)
+    if formato == "redirigir":
+        return RedirectResponse(url)
+    externo = not e.oauth.redirect_uri.startswith(ajustes().url_publica.rstrip("/"))
+    return {
+        "url": url,
+        "redirect_uri": e.oauth.redirect_uri,
+        "siguiente_paso": (
+            "Abre la URL, entra con tu cuenta Belo y autoriza. El navegador terminará en "
+            f"{e.oauth.redirect_uri}?code=… (puede decir que no carga: es normal). Copia esa dirección completa y "
+            "pégala en POST /auth/completar {\"url\": \"…\"} o en la página /auth/pegar."
+        ) if externo else "Abre la URL, entra con tu cuenta Belo y autoriza: volverás solo a la API.",
+        "vigencia_minutos": 30,
+    }
+
+
+class Completar(BaseModel):
+    url: str = Field(description="La dirección completa en la que terminó el navegador después del login (…/auth/callback?code=…&state=…)")
+
+
+@app.post("/auth/completar", tags=["conexión"], dependencies=[Protegido], summary="Completar el login pegando la dirección de retorno")
+async def auth_completar(datos: Completar):
+    """Para cuando Belo no puede volver directo a la API (solo acepta localhost o dominios que autoriza)."""
+    import html
+    from urllib.parse import parse_qs, urlsplit
+
+    texto = datos.url.strip()
+    for _ in range(3):  # tolera direcciones copiadas desde HTML (&amp;)
+        texto = html.unescape(texto)
+    q = parse_qs(urlsplit(texto).query)
+    if "error" in q:
+        raise HTTPException(400, {"error": "belo_rechazo", "mensaje": f"Belo devolvió un error: {q['error'][0]}"})
+    if not q.get("code") or not q.get("state"):
+        raise HTTPException(422, {"error": "url_invalida", "mensaje": "La dirección no trae «code» y «state». Copia la dirección completa de la barra del navegador."})
+    try:
+        await e.oauth.completar(q["code"][0], q["state"][0])
+    except ValueError as exc:
+        raise HTTPException(409, {"error": "login_vencido", "mensaje": str(exc)}) from exc
+    except RuntimeError as exc:
+        raise HTTPException(502, {"error": "canje_fallido", "mensaje": str(exc)}) from exc
+    e.bus.publicar("conexion", {"conectado": True})
+    auditar("persona", "belo.conectado", "Cuenta Belo conectada (dirección pegada)", {"tipo": "conexion"})
+    return e.oauth.estado()
+
+
+@app.get("/auth/pegar", tags=["conexión"], response_class=HTMLResponse, summary="Página para pegar la dirección de retorno del login")
+async def auth_pegar():
+    return """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Conectar Belo</title><body style="font-family:system-ui;max-width:560px;margin:40px auto;padding:0 16px">
+<h2>Conectar tu cuenta Belo</h2>
+<ol><li>Abre el enlace de login que te dio <code>/auth/conectar</code> y autoriza en Belo.</li>
+<li>El navegador terminará en <code>localhost…/auth/callback?code=…</code> y dirá que no carga: es normal.</li>
+<li>Copia esa dirección completa y pégala aquí.</li></ol>
+<textarea id=u rows=5 style="width:100%" placeholder="http://localhost:8760/auth/callback?code=...&state=..."></textarea>
+<p><button onclick="enviar()" style="padding:10px 18px">Conectar</button></p><pre id=r></pre>
+<script>
+const clave = new URLSearchParams(location.search).get('clave') || '';
+async function enviar(){
+  const r = await fetch('/auth/completar', {method:'POST', headers:{'Content-Type':'application/json','X-Pulso-Clave':clave}, body: JSON.stringify({url: document.getElementById('u').value})});
+  const j = await r.json(); document.getElementById('r').textContent = r.ok ? '¡Conectado! ' + JSON.stringify(j) : (j.mensaje || JSON.stringify(j));
+}
+</script>"""
 
 
 @app.get("/auth/callback", tags=["conexión"], include_in_schema=False)
@@ -332,7 +392,8 @@ async def eventos(request: Request):
 
     async def emitir():
         try:
-            yield "retry: 3000\n\n"
+            # Relleno inicial: algunos proxies (p. ej. túneles de Cloudflare) retienen los primeros KB.
+            yield ":" + " " * 2048 + "\n\nretry: 3000\n\n"
             while not await request.is_disconnected():
                 try:
                     ev = await asyncio.wait_for(cola.get(), timeout=15)
@@ -343,7 +404,22 @@ async def eventos(request: Request):
         finally:
             e.bus.cancelar(cola)
 
-    return StreamingResponse(emitir(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    # Content-Type exacto (sin «; charset»): así los proxies lo reconocen como SSE y no lo retienen.
+    return StreamingResponse(
+        emitir(),
+        headers={"Content-Type": "text/event-stream", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no", "Connection": "keep-alive"},
+    )
+
+
+@app.get("/eventos/recientes", tags=["eventos"], dependencies=[Protegido], summary="Eventos por consulta con espera (funciona detrás de cualquier proxy)")
+async def eventos_recientes(desde: int = Query(0, ge=0, description="Último `id` de evento que ya tienes (0 = los recientes)"),
+                            espera: int = Query(25, ge=0, le=50, description="Segundos a esperar si no hay nada nuevo")):
+    """Alternativa a SSE para entornos que no permiten streaming (como los túneles rápidos de Cloudflare).
+    Bucle de la interfaz: `cursor = 0` → `GET /eventos/recientes?desde=cursor` → procesar `eventos` → `cursor = respuesta.cursor` → repetir."""
+    if desde > e.bus.cursor:  # la API se reinició: empezar de nuevo
+        desde = 0
+    eventos = await e.bus.esperar(desde, espera)
+    return {"eventos": eventos, "cursor": eventos[-1]["id"] if eventos else (desde or e.bus.cursor)}
 
 
 @app.post("/vigia/ahora", tags=["eventos"], dependencies=[Protegido], summary="Consultar Belo ya")

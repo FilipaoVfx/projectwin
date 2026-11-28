@@ -108,3 +108,20 @@ def test_errores_y_formato():
     assert fmt("1234567.891") == "1.234.568"
     assert fmt("19.9166") == "19,92"
     assert fmt("0.004183") == "0,004183"
+
+
+def test_eventos_por_consulta_con_espera(api):
+    cursor = api.get("/eventos/recientes", params={"desde": 0, "espera": 0}).json()["cursor"]
+    api.post("/simulado/deposito", headers=CLAVE, json={"moneda": "USDT", "monto": "3", "de": "Prueba"})
+    r = api.get("/eventos/recientes", params={"desde": cursor, "espera": 2}).json()
+    assert any(ev["tipo"] == "movimiento" for ev in r["eventos"]) and r["cursor"] > cursor
+    vacio = api.get("/eventos/recientes", params={"desde": r["cursor"], "espera": 0}).json()
+    assert vacio["eventos"] == [] and vacio["cursor"] == r["cursor"]
+
+
+def test_completar_login_valida_la_direccion(api):
+    sin_codigo = api.post("/auth/completar", headers=CLAVE, json={"url": "http://localhost:8760/auth/callback"})
+    assert sin_codigo.status_code == 422 and sin_codigo.json()["error"] == "url_invalida"
+    vencido = api.post("/auth/completar", headers=CLAVE, json={"url": "http://localhost:8760/auth/callback?code=abc&amp;state=xyz"})
+    assert vencido.status_code == 409 and vencido.json()["error"] == "login_vencido"
+    assert "Conectar tu cuenta Belo" in api.get("/auth/pegar").text

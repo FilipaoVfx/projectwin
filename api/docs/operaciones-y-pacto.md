@@ -57,9 +57,12 @@ El pacto **no lee texto libre**: ni el motivo, ni la factura, ni el mensaje. Sol
 | Ruta | Para qué |
 |---|---|
 | `GET /auth/conectar?volver=<url>&formato=redirigir\|json` | Abre el login de Belo. El enlace vale 30 minutos |
-| `GET /auth/callback` | Belo vuelve aquí. Si no se puede exponer la API, el código de la barra de direcciones se puede pegar a mano |
+| `GET /auth/callback` | Belo vuelve aquí cuando la API está en `localhost` |
+| `POST /auth/completar` · `GET /auth/pegar` | Completar el login pegando la dirección de retorno (`…/auth/callback?code=…&state=…`) |
 | `GET /auth/estado` | ¿Hay una cuenta conectada? Permisos y vencimiento del token |
 | `POST /auth/desconectar` | Borra el token |
+
+**Belo solo acepta como dirección de retorno `http://localhost` o dominios https que él autoriza.** Por eso, cuando la API está publicada en otro dominio (por ejemplo, un túnel), se configura `PULSO_OAUTH_REDIRECT=http://localhost:8760/auth/callback`. Después del login, el navegador termina en esa dirección, que no carga; se copia y se pega en `/auth/pegar` (o se envía a `POST /auth/completar`). Paso a paso en [conexion.md](conexion.md).
 
 El login usa **OAuth 2.1 con registro dinámico y PKCE** contra `bifrost.belo.app`, que se descubre desde `https://b2b.belo.app/.well-known/oauth-protected-resource`. La API pide los permisos que publica Belo más `offline_access`, para renovar el token sin volver a entrar. La persona elige en Belo si concede **Consultar** u **Operar**.
 

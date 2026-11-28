@@ -1,0 +1,14 @@
+[Unit]
+Description=Pulso: túnel Cloudflare público hacia la API (MODO, :PUERTO)
+After=network-online.target pulso-api-MODO.service
+Wants=pulso-api-MODO.service
+
+[Service]
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:PUERTO
+ExecStartPost=/root/hackaton30xBelo/api/ops/pulso-url.sh MODO
+TimeoutStartSec=180
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

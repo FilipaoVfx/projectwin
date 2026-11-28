@@ -41,7 +41,7 @@ class OAuthBelo:
     def __init__(self) -> None:
         a = ajustes()
         self.mcp_url = a.belo_mcp_url
-        self.redirect_uri = a.url_publica.rstrip("/") + "/auth/callback"
+        self.redirect_uri = a.oauth_redirect or a.url_publica.rstrip("/") + "/auth/callback"
         self.scopes_fijos = a.scopes.strip()
         self.ruta_cliente = a.dir_datos / "oauth_cliente.json"
         self.ruta_tokens = a.dir_datos / "oauth_tokens.json"

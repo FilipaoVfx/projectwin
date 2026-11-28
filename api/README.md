@@ -13,6 +13,7 @@ La interfaz habla con esta API y esta API habla con el [MCP de Belo](https://b2b
 **La especificación del equipo manda.** Las 45 rutas de las secciones B, C, D y 6 están implementadas tal cual se pidieron; la relación ruta por ruta está en [trazabilidad.md](docs/trazabilidad.md).
 
 Más guías:
+- **[conexion.md](docs/conexion.md): cómo se conecta otro servicio** (cliente TypeScript, tiempo real, aprobar operaciones, conectar Belo).
 - [arquitectura.md](docs/arquitectura.md): diagrama, principios, módulos, persistencia y seguridad.
 - [errores.md](docs/errores.md): catálogo de errores.
 - [ia.md](docs/ia.md): qué hace la IA, cómo se configura y qué datos salen.
@@ -57,18 +58,31 @@ Para conectar una cuenta real: `PULSO_MODO=real`, `GET /auth/conectar` y login e
 
 | Módulo | Rutas |
 |---|---|
-| Estado y conexión | `GET /salud` · `GET /auth/estado` · `GET /auth/conectar` · `POST /auth/desconectar` |
+| Estado y conexión | `GET /salud` · `GET /auth/estado` · `GET /auth/conectar` · `POST /auth/completar` · `GET /auth/pegar` · `POST /auth/desconectar` |
 | Cuenta (Belo, lectura) | `GET /cuenta/saldos` · `/cuenta/movimientos[/{id}]` · `/cuenta/contactos` · `/cuenta/redes/{moneda}` |
 | Pacto y operaciones | `GET/PUT /pacto` · `POST/GET /operaciones` · `GET /operaciones/{id}` · `POST /operaciones/{id}/aprobar` · `/rechazar` |
 | **B. Agente** | `GET /agente/estado` · `POST /agente/activar` · `/pausar` · `/conversar` · `/evaluar` · `/simular` · `GET /agente/decisiones[/{id}]` · `GET/PUT /agente/permisos` · `GET /agente/recomendaciones` (+ `/{id}/aceptar`, `/{id}/descartar`) · `GET /agente/auditoria` |
 | **C. Gemelo** | `GET/PUT /perfil` · `GET /economia/resumen` · `/proyeccion` · `/disponibilidad` · `GET/POST /economia/obligaciones` · `/ingresos-esperados` · `/metas` · `/eventos` (+ `PUT/DELETE` por id) · `POST /economia/escenarios` · `/optimizar` |
 | **D. Captura y consumo** | `POST /captura/factura` · `/texto` · `/correo` · `/calendario` · `GET /consumo/productos` · `/cesta` · `/precios` · `/inflacion` · `/facturas` |
 | **6. Grupos** | `POST/GET /grupos` · `GET/PUT /grupos/{id}` · `POST …/invitar` · `/aceptar` · `GET …/miembros` · `POST …/metas` · `GET/POST …/aportes` · `PUT …/reglas` · `POST …/optimizar` · `GET …/proyeccion` · `POST …/retiros` (+ `/{rid}/votar`) · `POST …/salir` |
-| Eventos en vivo | `GET /eventos` (SSE) · `POST /vigia/ahora` |
+| Eventos en vivo | `GET /eventos/recientes` (consulta con espera, funciona detrás de cualquier proxy) · `GET /eventos` (SSE) · `POST /vigia/ahora` |
 | Exploración del MCP | `GET /belo/herramientas` · `POST /belo/consultar/{herramienta}` (solo lectura) |
 | Solo simulado | `POST /simulado/deposito` · `/sembrar` · `/transacciones/{id}/{aprobar\|rechazar}` · `GET /simulado/aprobar/{id}` |
 
-## Eventos en vivo (SSE)
+## Eventos en vivo
+
+**Detrás de un túnel rápido de Cloudflare, usa la consulta con espera.** Esos túneles no dejan pasar SSE:
+
+```js
+let cursor = 0;
+for (;;) {
+  const r = await fetch(`${API}/eventos/recientes?desde=${cursor}&espera=25`, { headers: { "X-Pulso-Clave": CLAVE } }).then((x) => x.json());
+  r.eventos.forEach(procesar);   // responde apenas hay algo, o a los 25 s con []
+  cursor = r.cursor;
+}
+```
+
+Con acceso directo (local o con un túnel con nombre), también hay SSE:
 
 ```js
 const ev = new EventSource(`${API}/eventos?clave=${CLAVE}`);

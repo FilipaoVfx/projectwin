@@ -19,6 +19,9 @@ class Ajustes(BaseSettings):
     url_publica: str = "http://localhost:8760"
     # A dónde volver después de conectar la cuenta (la interfaz).
     url_ui: str = "http://localhost:5173"
+    # Dirección de retorno del login de Belo. Belo solo acepta http en localhost o dominios https que él autoriza;
+    # si la API vive en otro dominio, usar http://localhost:<puerto>/auth/callback y completar con /auth/pegar.
+    oauth_redirect: str = ""
 
     # Clave compartida con la interfaz (cabecera X-Pulso-Clave o ?clave=). Vacía = sin protección, solo en local.
     clave_api: str = ""

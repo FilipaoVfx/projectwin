@@ -77,4 +77,6 @@ Todo vive en `PULSO_DIR_DATOS` (por defecto `api/var/`), **fuera de git**:
 
 ## Tiempo real
 
+Hay dos formas de recibir eventos: `GET /eventos/recientes`, una consulta con espera que funciona detrás de cualquier proxy (incluidos los túneles rápidos de Cloudflare), y `GET /eventos` (SSE). Las dos se alimentan del mismo bus, que guarda los últimos 500 eventos con un `id` creciente.
+
 El MCP de Belo no tiene webhooks. El **vigía** (`app/eventos.py`) consulta movimientos y saldos cada `PULSO_INTERVALO_SONDEO_S` segundos y emite `movimiento` y `saldos` por SSE. Además se emiten, sin esperar al vigía: `operacion`, `decision`, `evaluacion`, `agente`, `pacto`, `evento_economico`, `grupo`, `auditoria` y `conexion`.

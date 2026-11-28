@@ -1,0 +1,13 @@
+[Unit]
+Description=Pulso: API intermedia con Belo (modo MODO, :PUERTO)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/root/hackaton30xBelo/api
+EnvironmentFile=/root/hackaton30xBelo/api/.env.MODO
+ExecStart=/root/hackaton30xBelo/api/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port PUERTO --proxy-headers
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
