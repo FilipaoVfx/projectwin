@@ -19,7 +19,7 @@ import httpx
 
 from .config import ajustes
 
-VIDA_ESTADO_S = 600
+VIDA_ESTADO_S = 1800  # el login en el celular puede tardar
 
 
 class NoConectado(Exception):
