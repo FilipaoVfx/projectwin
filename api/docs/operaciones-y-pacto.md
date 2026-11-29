@@ -64,7 +64,7 @@ El pacto **no lee texto libre**: ni el motivo, ni la factura, ni el mensaje. Sol
 
 **Belo solo acepta como dirección de retorno `http://localhost` o dominios https que él autoriza.** Por eso, cuando la API está publicada en otro dominio (por ejemplo, un túnel), se configura `PULSO_OAUTH_REDIRECT=http://localhost:8760/auth/callback`. Después del login, el navegador termina en esa dirección, que no carga; se copia y se pega en `/auth/pegar` (o se envía a `POST /auth/completar`). Paso a paso en [conexion.md](conexion.md).
 
-El login usa **OAuth 2.1 con registro dinámico y PKCE** contra `bifrost.belo.app`, que se descubre desde `https://b2b.belo.app/.well-known/oauth-protected-resource`. La API pide los permisos que publica Belo más `offline_access`, para renovar el token sin volver a entrar. La persona elige en Belo si concede **Consultar** u **Operar**.
+El login usa **OAuth 2.1 con registro dinámico y PKCE** contra `bifrost.belo.app`, que se descubre desde `https://b2b.belo.app/.well-known/oauth-protected-resource`. La API pide solo los permisos que usa (`PULSO_SCOPES`): `account:read transactions:read contacts:read transfers:read transfers:initiate swaps:execute offline_access`. Los declara también al registrarse: si el login pide permisos que el cliente no registró, o los que una cuenta personal no puede dar (tarjetas, alcancías, usuarios finales), Belo responde «La aplicación envió un pedido que no es válido». Si cambian los permisos, la API se registra de nuevo sola. La persona elige en Belo si concede **Consultar** u **Operar**.
 
 ## Lectura directa
 

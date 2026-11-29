@@ -75,7 +75,7 @@ class OAuthBelo:
         return self._meta
 
     def _scopes(self, m: dict) -> str:
-        if self.scopes_fijos:
+        if self.scopes_fijos and self.scopes_fijos != "todos":
             return self.scopes_fijos
         scopes = list(m["scopes_recurso"])
         if "offline_access" in m["scopes_as"]:
@@ -83,10 +83,12 @@ class OAuthBelo:
         return " ".join(scopes)
 
     async def cliente(self) -> str:
-        guardado = _leer(self.ruta_cliente)
-        if guardado and guardado.get("redirect_uri") == self.redirect_uri:
-            return guardado["client_id"]
         m = await self.metadatos()
+        scope = self._scopes(m)
+        guardado = _leer(self.ruta_cliente)
+        # Si cambió la dirección de retorno o los permisos, el registro anterior no sirve.
+        if guardado and guardado.get("redirect_uri") == self.redirect_uri and guardado.get("scope") == scope:
+            return guardado["client_id"]
         if not m["registration_endpoint"]:
             raise RuntimeError("Belo no publica registro dinámico de clientes.")
         cuerpo = {
@@ -95,6 +97,7 @@ class OAuthBelo:
             "grant_types": ["authorization_code", "refresh_token"],
             "response_types": ["code"],
             "token_endpoint_auth_method": "none",
+            "scope": scope,
         }
         async with httpx.AsyncClient(timeout=15) as h:
             r = await h.post(m["registration_endpoint"], json=cuerpo)
@@ -103,7 +106,7 @@ class OAuthBelo:
         datos = r.json()
         _escribir_privado(
             self.ruta_cliente,
-            {"client_id": datos["client_id"], "redirect_uri": self.redirect_uri, "registrado": time.time()},
+            {"client_id": datos["client_id"], "redirect_uri": self.redirect_uri, "scope": scope, "registrado": time.time()},
         )
         return datos["client_id"]
 

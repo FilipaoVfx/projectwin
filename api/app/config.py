@@ -30,8 +30,14 @@ class Ajustes(BaseSettings):
     # Fuera del repositorio: tokens, registro OAuth, pacto y operaciones.
     dir_datos: Path = Path("var")
 
-    # Vacío = los permisos que publica Belo + offline_access (para renovar el token sin volver a entrar).
-    scopes: str = ""
+    # Permisos que se piden a Belo. Van en el registro del cliente y en el login: Belo rechaza
+    # («La aplicación envió un pedido que no es válido») si se piden permisos que el cliente no
+    # registró, o los que una cuenta personal no puede dar (tarjetas, alcancías, usuarios finales).
+    # Con «todos» se piden los que publica Belo.
+    scopes: str = (
+        "account:read transactions:read contacts:read transfers:read "
+        "transfers:initiate swaps:execute offline_access"
+    )
 
     # Si al aprobar la cotización cambió más que esto, se vuelve a pedir el OK.
     max_desvio_precio: Decimal = Decimal("0.02")
