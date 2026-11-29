@@ -46,3 +46,11 @@ def test_verificacion_de_cifras():
     datos = {"a": "865000", "b": "0.08", "c": [{"d": "20.74"}]}
     assert cerebro.no_verificadas({"t": "Faltan 865.000 COLt, rinde 8 % y son 20,74 USDT el 4 de diciembre"}, datos) == []
     assert cerebro.no_verificadas({"t": "Ahorras 123.456 COLt"}, datos) == ["123.456"]
+
+
+def test_el_contexto_marca_que_ingresos_cuentan_en_la_proyeccion():
+    with arrancar(sembrar=True) as c:
+        ingresos = {i["concepto"]: i for i in c.portal.call(cerebro.contexto)["ingresos_esperados"]}
+        atrasado = ingresos["Cliente Bogotá (logo)"]
+        assert atrasado["atrasado"] and atrasado["contado_en_la_proyeccion"] is False
+        assert ingresos["Pago cliente Miami"]["contado_en_la_proyeccion"] is True

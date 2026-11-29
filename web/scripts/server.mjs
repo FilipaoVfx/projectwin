@@ -7,7 +7,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
 // Archivos de la PWA sin datos ni secretos: el navegador los pide sin la cookie de acceso (íconos, manifiesto).
 const PUBLICOS=p=>p.startsWith('/assets/')||['/manifest.webmanifest','/sw.js','/offline.html','/version.json'].includes(p);
 // Radar del stack: revisar el correo o decidir sobre un servicio no mueve dinero, as\u00ed que pasa tambi\u00e9n con la API real.
-const SIN_DINERO=/^\/stack\/(lector\/(revisar|reconstruir)|suscripciones\/[^/]+\/decision)$/;
+const SIN_DINERO=/^\/(stack\/(lector\/(revisar|reconstruir)|suscripciones\/[^/]+\/decision)|agente\/(analisis|pulso|pulso\/feedback))$/;
 const allowed=/^\/(?:salud|perfil|cuenta|economia|agente|grupos|consumo|captura|operaciones|simulado|stack|natilleras|eventos\/recientes|auth\/estado|belo\/herramientas|belo\/consultar)(?:\/|\?|$)/;
 function targetBase(value){
  const u=new URL(value);
@@ -60,7 +60,7 @@ export function createFrontendServer({root,publicConfig={},upstream,apiKey='',tr
     if(req.headers['content-type'])headers['Content-Type']=req.headers['content-type'];
     if(req.headers['idempotency-key'])headers['Idempotency-Key']=req.headers['idempotency-key'];
     const controller=new AbortController();
-    const duration=route.startsWith('/eventos/recientes')?40000:route.startsWith('/captura/')||route==='/agente/conversar'?240000:30000;
+    const duration=route.startsWith('/eventos/recientes')?40000:route.startsWith('/captura/')||route==='/agente/conversar'||route==='/agente/analisis'?280000:30000;
     const timer=setTimeout(()=>controller.abort(),duration);
     res.on('close',()=>{if(!res.writableEnded)controller.abort();});
     try{

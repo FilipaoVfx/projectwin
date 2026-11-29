@@ -6,7 +6,7 @@ export const ROUTES=Object.freeze({
  health:'/salud',profile:'/cuenta/perfil',balances:'/cuenta/saldos',movements:'/cuenta/movimientos',contacts:'/cuenta/contactos',operations:'/operaciones',groups:'/grupos',invitations:'/grupos/invitaciones',goals:'/economia/metas',economy:'/economia/resumen',projection:'/economia/proyeccion',events:'/economia/eventos',obligations:'/economia/obligaciones',expectedIncome:'/economia/ingresos-esperados',agent:'/agente/estado',permissions:'/agente/permisos',audit:'/agente/auditoria',basket:'/consumo/cesta',inflation:'/consumo/inflacion',receipts:'/consumo/facturas'
 });
 /** Escrituras que no mueven dinero (radar del stack). Todo lo dem\u00e1s sigue bloqueado con la API real. */
-export const SIN_DINERO=/^\/stack\/(lector\/(revisar|reconstruir)|suscripciones\/[^/]+\/decision)$/;
+export const SIN_DINERO=/^\/(stack\/(lector\/(revisar|reconstruir)|suscripciones\/[^/]+\/decision)|agente\/(analisis|pulso|pulso\/feedback))$/;
 export class ApiError extends Error {
  constructor(message,status=0,path='',uncertain=false,code=''){super(message);this.name='ApiError';this.status=status;this.path=path;this.uncertain=uncertain;this.code=code;this.cancelled=false;}
 }
@@ -56,7 +56,7 @@ export class Gateway {
     if(this.health.modo!=='simulado')throw new ApiError('API real o entorno desconocido: modo de solo lectura. Este frontend de hackathon bloquea movimientos de dinero real.',403,path);
   }
   const isFeed=path.split('?')[0]==='/eventos/recientes';
-  const duration=Math.max(this.timeout,Number(timeoutMs)||0,isFeed?35000:0,path.startsWith('/captura/')||path==='/agente/conversar'?195000:0);
+  const duration=Math.max(this.timeout,Number(timeoutMs)||0,isFeed?35000:0,path.startsWith('/captura/')||path==='/agente/conversar'||path==='/agente/analisis'?240000:0);
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),duration);
   if(signal?.aborted)controller.abort();const abort=()=>controller.abort();signal?.addEventListener('abort',abort,{once:true});
   const allHeaders={Accept:'application/json',...headers};if(this.apiKey)allHeaders['X-Pulso-Clave']=this.apiKey;if(this.token)allHeaders.Authorization=`Bearer ${this.token}`;

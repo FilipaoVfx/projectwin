@@ -5,7 +5,7 @@
  * - Defensa en profundidad: exige la cookie de acceso (la pone middleware.js) y que la llamada venga del mismo sitio.
  * Variables: PULSO_API_URL (https), PULSO_API_KEY, BELO_ACCESO (opcional), BELO_ESCRITURAS_REALES=1 (opcional). */
 const PERMITIDAS = /^\/(?:salud|perfil|cuenta|economia|agente|grupos|consumo|captura|operaciones|simulado|stack|natilleras|eventos\/recientes|auth\/estado|belo\/herramientas|belo\/consultar)(?:\/|$)/;
-const SIN_DINERO = /^\/stack\/(lector\/(revisar|reconstruir)|suscripciones\/[^/]+\/decision)$/;
+const SIN_DINERO = /^\/(stack\/(lector\/(revisar|reconstruir)|suscripciones\/[^/]+\/decision)|agente\/(analisis|pulso|pulso\/feedback))$/;
 const METODOS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'];
 const MAX_CUERPO = 4 * 1024 * 1024; // límite de Vercel para el cuerpo de una solicitud
 
@@ -41,7 +41,7 @@ export async function manejar(request, env = process.env, transporte = fetch) {
   const destino = base(env.PULSO_API_URL);
   const cabeceras = { Accept: 'application/json', 'X-Pulso-Clave': env.PULSO_API_KEY };
   for (const k of ['content-type', 'idempotency-key']) if (request.headers.get(k)) cabeceras[k] = request.headers.get(k);
-  const espera = ruta.startsWith('/eventos/recientes') ? 40000 : ruta.startsWith('/captura/') || ruta === '/agente/conversar' ? 240000 : 30000;
+  const espera = ruta.startsWith('/eventos/recientes') ? 40000 : ruta.startsWith('/captura/') || ruta === '/agente/conversar' || ruta === '/agente/analisis' ? 280000 : 30000;
   try {
     let cuerpo;
     if (!['GET', 'HEAD'].includes(metodo)) {

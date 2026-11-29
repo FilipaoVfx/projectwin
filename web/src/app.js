@@ -16,6 +16,7 @@ import {renderDialog} from './dialogs.js';
 import {iniciarPWA,instalar,instalada} from './pwa.js';
 import {versionChip,revisarVersion,actualizar} from './version.js';
 import {natilleraPage,NATILLERA_RESOURCES} from './natillera.js';
+import {ANALISIS_RESOURCES} from './analisis.js';
 import {stackPage,STACK_RESOURCES,stackEventText,mailLocal,setMailLocal,CONNECT_STEPS} from './stack.js';
 
 const config=window.BELO_CONFIG||{};
@@ -23,8 +24,8 @@ const initial=initialConnection(config,null);
 const api=new Gateway({mode:initial.mode,base:initial.base,timeout:config.timeout||20000});
 const state={mode:api.mode,apiBase:api.base,data:{},errors:{},route:'inicio',routeId:null,loading:true,busy:false,modal:null,hidden:false,chat:[],agentTab:'pendientes',activityFilter:'todos',selectedFile:null,captureResult:null,scenario:null,scenarioAmount:'700000',recordedCaptures:[],connectionReport:'',conversationId:null,inviteToken:null,liveStatus:'idle',hasApiKey:false,serverCredential:false,localProxy:false,upstreamApi:'',deployedBase:config.apiBase,uncertainty:api.pendingWrite?'Hay una solicitud con resultado incierto. Revisa los registros antes de volver a escribir.':''};
 const resources={salud:'/salud',perfil:'/cuenta/perfil',saldos:'/cuenta/saldos',operaciones:'/operaciones',contactos:'/cuenta/contactos',movimientos:'/cuenta/movimientos',grupos:'/grupos',metas:'/economia/metas',invitaciones:'/grupos/invitaciones',economia:'/economia/resumen',proyeccion:'/economia/proyeccion',eventos:'/economia/eventos',obligaciones:'/economia/obligaciones',ingresos:'/economia/ingresos-esperados',agente:'/agente/estado',permisos:'/agente/permisos',auditoria:'/agente/auditoria',cesta:'/consumo/cesta',inflacion:'/consumo/inflacion',facturas:'/consumo/facturas'};
-resources.recomendaciones='/agente/recomendaciones';Object.assign(resources,STACK_RESOURCES,NATILLERA_RESOURCES);
-const routeResources={natillera:['natilleras'],stack:['stackResumen','stackSuscripciones','stackRecibos'],inicio:['economia','grupos','eventos','movimientos','agente','stackResumen'],fondos:['economia','metas'],recargar:[],actividad:['movimientos'],agente:['agente','permisos','auditoria','grupos','recomendaciones'],grupos:['grupos','metas','invitaciones'],grupo:['grupos','metas','economia'],economia:['economia','proyeccion','eventos','obligaciones','ingresos'],inflacion:['cesta','inflacion'],captura:['facturas'],mas:[]};
+resources.recomendaciones='/agente/recomendaciones';Object.assign(resources,STACK_RESOURCES,NATILLERA_RESOURCES,ANALISIS_RESOURCES);
+const routeResources={natillera:['natilleras'],stack:['stackResumen','stackSuscripciones','stackRecibos'],inicio:['economia','grupos','eventos','movimientos','agente','stackResumen','pulsoHoy','analisis'],fondos:['economia','metas'],recargar:[],actividad:['movimientos'],agente:['agente','permisos','auditoria','grupos','recomendaciones'],grupos:['grupos','metas','invitaciones'],grupo:['grupos','metas','economia'],economia:['economia','proyeccion','eventos','obligaciones','ingresos'],inflacion:['cesta','inflacion'],captura:['facturas'],mas:[]};
 const navItems=[['inicio','home','Inicio'],['fondos','wallet','Fondos'],['agente','spark','Mi agente'],['grupos','users','Alcanc\u00edas'],['economia','chart','Mi econom\u00eda'],['stack','inbox','Mi stack'],['natillera','pig','Parche'],['captura','camera','Captura inteligente'],['inflacion','receipt','Mi cesta'],['mas','dots','M\u00e1s']];
 let epoch=0,toastTimer,previousFocus=null,drawnModalKey=null,activeLoads=0,dirtyForm=false,feed=null,refreshQueued=false,refreshTimer=null;
 const notices=new NotificationQueue();
@@ -130,6 +131,7 @@ async function handleAction(action,el){const id=el.dataset.id;
  if(action==='close-toast'){toastRoot.innerHTML='';return;}
  if(action==='app-update'){await actualizar();return;}
  if(action==='install-app'){if(instalada()){toast('Ya est\u00e1s usando Belo Life instalada.');return;}if(await instalar())return;openModal('install-help');return;}
+ if(action==='analisis-ver'){openModal('analisis');return;}
  if(action==='mail-connect'){openModal('mail-connect',{step:'proveedor'});return;}
  if(action==='mail-manage'){openModal('mail-manage');return;}
  if(action==='mail-provider'&&state.modal?.kind==='mail-connect'){state.modal.payload={...state.modal.payload,step:'permiso',proveedor:id};drawModal(true);return;}
@@ -184,6 +186,7 @@ async function handleAction(action,el){const id=el.dataset.id;
   if(action==='nat-feedback'){const [tipo,reaccion]=String(id).split('|');await api.request(`/natilleras/${encodeURIComponent(state.data.natilleras?.[0]?.id)}/tarjetas/feedback`,{method:'POST',body:{tipo,reaccion}});toast('Anotado: lo tendr\u00e9 en cuenta ma\u00f1ana.');return;}
   if(action==='nat-multa'){const [mid,ok]=String(id).split('|');await api.request(`/natilleras/${encodeURIComponent(state.data.natilleras?.[0]?.id)}/multas/${encodeURIComponent(mid)}`,{method:'POST',body:{aprobar:ok==='1'}});await load();toast(ok==='1'?'Multa aplicada y registrada en el libro.':'Multa descartada.');return;}
   if(action==='nat-desembolsar'){const r=await api.request(`/natilleras/${encodeURIComponent(state.data.natilleras?.[0]?.id)}/prestamos/${encodeURIComponent(id)}/desembolsar`,{method:'POST',body:{via:'belo'}});if(r.operacion){await afterProposal(r.operacion);}else{await load();}return;}
+  if(action==='analisis-correr'){toast('Analizando tu plan con IA: tarda alrededor de un minuto.');const r=await api.request('/agente/analisis',{method:'POST',body:{}});await load();openModal('analisis');toast(r.verificado?'An\u00e1lisis listo: cifras verificadas contra tus datos.':'An\u00e1lisis listo, con cifras por revisar.',!r.verificado);return;}
   if(action==='stack-check'){const r=await api.request('/stack/lector/revisar',{method:'POST',body:{}});await load();toast(r.error?`El lector no pudo revisar: ${r.error}`:r.nuevos?`Le\u00eddos ${r.procesados} de ${r.nuevos} correos nuevos.`:'Revis\u00e9 tu correo: no hay recibos nuevos.',!!r.error);return;}
   if(action==='stack-decision'){const [sid,decision]=String(id).split('|');const sub=await api.request(`/stack/suscripciones/${encodeURIComponent(sid)}/decision`,{method:'POST',body:{decision}});await load();if(state.modal?.kind==='stack-subscription'){const d=await api.request(`/stack/suscripciones/${encodeURIComponent(sid)}`);state.modal.payload={...state.modal.payload,data:d};drawModal(true);}toast({dejar_vencer:'Anotado: lo dejas vencer. Sale de tu plan y de tu costo mensual.',recuperar:'Anotado: lo recuperas. Qued\u00f3 como pendiente en tu plan.',cancelada:'Anotado como cancelado. Sale de tu plan.',mantener:'Vuelve a contar en tu plan.'}[decision]||`Estado: ${sub.estado}`);return;}
   if(action==='refresh'){dirtyForm=false;await load();toast(state.errors.salud?'Revisa el error de conexi\u00f3n.':'Datos actualizados.',!!state.errors.salud);return;}
