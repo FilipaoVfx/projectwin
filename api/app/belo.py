@@ -6,7 +6,7 @@ Los montos llegan como texto decimal y se tratan siempre con Decimal, nunca con 
 
 import json
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any, Protocol
 
 from .oauth import NoConectado, OAuthBelo
@@ -154,17 +154,33 @@ class BeloReal:
 # ---------- normalizadores: de la forma de Belo a la de nuestra API ----------
 
 
+def tasa_anual(valor: Any) -> str | None:
+    """Rendimiento como fracción en texto. Belo lo da como porcentaje («3.32%»); el simulado, igual."""
+    if valor in (None, ""):
+        return None
+    texto = str(valor).strip()
+    try:
+        if texto.endswith("%"):
+            return str((Decimal(texto[:-1].strip()) / 100).normalize())
+        return str(Decimal(texto).normalize())
+    except InvalidOperation:
+        return None
+
+
 def normalizar_saldos(crudo: dict) -> list[dict]:
     salida = []
     for s in crudo.get("data", []):
-        rendimiento = (s.get("yield") or {}).get("rate")
+        rendimiento = s.get("yield") or {}
         salida.append(
             {
                 "moneda": s.get("currencyCode"),
                 "nombre": s.get("name"),
                 "tipo": s.get("type"),
                 "disponible": s.get("available"),
-                "rendimiento_anual": rendimiento,
+                # totalYield incluye el rendimiento extra que Belo paga en algunas monedas (USDT): es lo que de verdad rinde.
+                "rendimiento_anual": tasa_anual(rendimiento.get("totalYield") or rendimiento.get("rate")),
+                "rendimiento_base": tasa_anual(rendimiento.get("rate")),
+                "rendimiento_extra": tasa_anual(rendimiento.get("extraYield")),
                 "ganado": s.get("earned"),
             }
         )

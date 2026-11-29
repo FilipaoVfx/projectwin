@@ -218,7 +218,7 @@ class BeloSimulado:
                     "decimals": 6 if moneda in ESTABLES else 2,
                     "available": _texto(disponible),
                     "earned": {"total": _texto(self.ganado.get(moneda, Decimal(0))), "today": "0.000000", "month": "0.000000"},
-                    "yield": {"rate": RENDIMIENTOS.get(moneda, "0")},
+                    "yield": {"rate": f"{Decimal(RENDIMIENTOS.get(moneda, '0')) * 100:.2f}%"},  # como Belo: «3.32%»
                 }
             )
         return {"data": datos}

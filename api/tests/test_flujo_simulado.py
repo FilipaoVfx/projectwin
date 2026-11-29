@@ -132,3 +132,17 @@ def test_conectar_corto_no_pide_clave_y_en_simulado_no_aplica():
         r = c.get("/conectar", headers={"X-Pulso-Clave": ""}, follow_redirects=False)
         assert r.status_code == 400
         assert r.json()["error"] == "modo_simulado"
+
+
+def test_saldos_con_la_forma_real_de_belo():
+    from app.belo import normalizar_saldos, tasa_anual
+
+    assert tasa_anual("3.32%") == "0.0332"
+    assert tasa_anual("0.10") == "0.1"
+    assert tasa_anual(None) is None and tasa_anual("n/d") is None
+    # Forma observada el 28 nov 2026 con una cuenta real (valores en cero).
+    crudo = {"data": [{"currencyCode": "USDT", "name": "Tether USD", "type": "stablecoin", "decimals": 6, "available": "0.000000",
+                       "earned": {"total": "0.000000", "today": "0.000000", "month": "0.000000"},
+                       "yield": {"rate": "3.32%", "extraYield": "6.67%", "totalYield": "10.00%"}}]}
+    s = normalizar_saldos(crudo)[0]
+    assert (s["rendimiento_anual"], s["rendimiento_base"], s["rendimiento_extra"]) == ("0.1", "0.0332", "0.0667")
