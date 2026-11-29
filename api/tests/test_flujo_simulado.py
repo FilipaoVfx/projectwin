@@ -125,3 +125,10 @@ def test_completar_login_valida_la_direccion(api):
     vencido = api.post("/auth/completar", headers=CLAVE, json={"url": "http://localhost:8760/auth/callback?code=abc&amp;state=xyz"})
     assert vencido.status_code == 409 and vencido.json()["error"] == "login_vencido"
     assert "Conectar tu cuenta Belo" in api.get("/auth/pegar").text
+
+
+def test_conectar_corto_no_pide_clave_y_en_simulado_no_aplica():
+    with arrancar(sembrar=False) as c:
+        r = c.get("/conectar", headers={"X-Pulso-Clave": ""}, follow_redirects=False)
+        assert r.status_code == 400
+        assert r.json()["error"] == "modo_simulado"

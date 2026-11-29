@@ -164,6 +164,17 @@ async def auth_estado():
     return {**e.oauth.estado(), "modo": "real"}
 
 
+@app.get("/conectar", tags=["conexión"], summary="Enlace corto al login de Belo (sin clave)")
+async def conectar_corto():
+    """Redirige a un login de Belo recién generado. Es para compartir a mano un enlace corto que no se rompa al copiarlo.
+
+    No pide la clave porque solo **inicia** el login: completarlo (`/auth/completar`, `/auth/pegar`) sí la pide.
+    """
+    if ajustes().modo == "simulado":
+        raise HTTPException(400, {"error": "modo_simulado", "mensaje": "En modo simulado no hace falta conectar."})
+    return RedirectResponse(await e.oauth.url_autorizacion(ajustes().url_ui), status_code=302)
+
+
 @app.get("/auth/conectar", tags=["conexión"], dependencies=[Protegido], summary="Abrir el login de Belo")
 async def auth_conectar(volver: str | None = None, formato: Literal["redirigir", "json"] = "redirigir"):
     """La persona inicia sesión en la página de Belo y elige permisos (Consultar u Operar). El enlace vale 30 minutos."""

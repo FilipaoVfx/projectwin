@@ -89,7 +89,7 @@ En modo simulado, el enlace de aprobación abre una página con «Aprobar» que 
 
 Belo solo acepta volver a `localhost` o a dominios que él autoriza; por eso el login se completa pegando una dirección:
 
-1. `GET <URL>/auth/conectar?formato=json` con la clave → abrir `url` en el navegador.
+1. Abrir **`<URL>/conectar`** en el navegador (enlace corto, sin clave: redirige al login de Belo). Desde código: `GET <URL>/auth/conectar?formato=json` con la clave → abrir `url`. No copies a mano la URL larga de Belo desde una terminal: se parte en líneas y Belo responde «La aplicación envió un pedido que no es válido».
 2. Entrar con la cuenta Belo y elegir **Consultar** u **Operar**.
 3. El navegador termina en `http://localhost:8760/auth/callback?code=…&state=…` y dice que no carga. Es normal: copia esa dirección completa.
 4. Pégala en `<URL>/auth/pegar?clave=<CLAVE>`, o haz `POST /auth/completar {"url": "…"}`.

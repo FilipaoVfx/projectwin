@@ -57,6 +57,7 @@ El pacto **no lee texto libre**: ni el motivo, ni la factura, ni el mensaje. Sol
 | Ruta | Para qué |
 |---|---|
 | `GET /auth/conectar?volver=<url>&formato=redirigir\|json` | Abre el login de Belo. El enlace vale 30 minutos |
+| `GET /conectar` | Enlace corto y sin clave que redirige al login de Belo (para compartir a mano) |
 | `GET /auth/callback` | Belo vuelve aquí cuando la API está en `localhost` |
 | `POST /auth/completar` · `GET /auth/pegar` | Completar el login pegando la dirección de retorno (`…/auth/callback?code=…&state=…`) |
 | `GET /auth/estado` | ¿Hay una cuenta conectada? Permisos y vencimiento del token |
