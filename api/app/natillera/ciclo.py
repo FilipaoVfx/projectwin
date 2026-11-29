@@ -260,7 +260,7 @@ def enviar_resumen(g: dict, resumen: dict) -> dict:
     servicio.enviar(g, servicio.tesorero(g)["id"], f"[pulso resumen] {asunto}", cuerpo, "resumen")
     for mid, textos in resumen["personales"].items():
         m = servicio.miembro(g, mid)
-        servicio.enviar(g, mid, "[pulso privado] Tu natillera hoy", f"Hola {m['nombre'].split()[0]}.\n\n" + "\n".join(f"- {t}" for t in textos) + "\n\nEso es todo por hoy.", "privado")
+        servicio.enviar(g, mid, "[pulso privado] Tu parche hoy", f"Hola {m['nombre'].split()[0]}.\n\n" + "\n".join(f"- {t}" for t in textos) + "\n\nEso es todo por hoy.", "privado")
     resumen["enviado"] = ahora_iso()
     return e.docs.guardar("natillera_resumenes", resumen)
 

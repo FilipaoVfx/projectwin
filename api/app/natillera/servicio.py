@@ -38,7 +38,7 @@ def natilleras() -> list[dict]:
 def obtener(gid: str) -> dict:
     g = e.docs.obtener("grupos", gid)
     if g.get("tipo") != "natillera":
-        raise HTTPException(404, {"error": "no_encontrado", "mensaje": f"El grupo {gid} no es una natillera."})
+        raise HTTPException(404, {"error": "no_encontrado", "mensaje": f"El grupo {gid} no es un parche."})
     return g
 
 
@@ -148,7 +148,7 @@ async def conciliar_belo(g: dict) -> dict:
     n = g["natillera"]
     if not ajustes().mcp_lectura_funciones_propias:
         # La natillera no existe en la app oficial de Belo: no lee el MCP. Los pagos llegan por alertas reenviadas o los registra el tesorero.
-        return {"conciliados": 0, "por_identificar": 0, "desactivado": "La natillera no lee Belo; solo pide aprobaciones."}
+        return {"conciliados": 0, "por_identificar": 0, "desactivado": "El parche no lee Belo; solo pide aprobaciones."}
     try:
         crudo = await e.belo.llamar("belo_list_transactions", {"limit": 100})
     except Exception as err:  # noqa: BLE001
@@ -245,7 +245,7 @@ def abrir_votacion(g: dict, p: dict) -> dict:
     # RF-17: la votación va a todos SIN el motivo (salvo que el solicitante lo autorice).
     for m in activos(g):
         enviar(g, m["id"], f"[pulso voto #{v['id']}] {v['tema']}",
-               f"Hola {m['nombre'].split()[0]}.\n\nUn miembro pidió un préstamo a la natillera:\n\n"
+               f"Hola {m['nombre'].split()[0]}.\n\nUn miembro pidió un préstamo al parche:\n\n"
                f"- Monto: {motor.fmt_pesos(p['propuesto'])}\n- Plazo: {p['plazo_meses']} meses\n- Tasa: {Decimal(p['tasa_mensual']) * 100:.1f} % mensual (la del reglamento)\n"
                f"- Cuota: {motor.fmt_pesos(cuota)} al mes\n\nResponde este correo con SÍ o NO. La votación cierra el {cierre.isoformat()}.\n"
                f"El motivo es privado de quien lo pidió.", "voto", hilo=v["id"])
@@ -299,7 +299,7 @@ async def desembolsar(g: dict, pid: str, via: str) -> dict:
     if not m.get("belotag"):
         raise HTTPException(422, {"error": "sin_belotag", "mensaje": f"{m['nombre']} no tiene belotag: desembolsa por tu banco y regístralo como manual."})
     op = await e.flujo.crear({"tipo": "transferencia", "destino": m["belotag"], "tipo_destino": "BELOTAG", "moneda": g["moneda"], "monto": str(p["propuesto"]),
-                              "motivo": f"Desembolso del préstamo aprobado por la natillera {g['nombre']}", "agente": "natillera",
+                              "motivo": f"Desembolso del préstamo aprobado por {g['nombre']}", "agente": "natillera",
                               "referencia": {"tipo": "natillera_desembolso", "id": f"{g['id']}:{p['id']}"}})
     p.update({"estado": "desembolsando", "operacion_id": op["id"]})
     guardar(g)
@@ -412,7 +412,7 @@ def enviar(g: dict, destinatario_id: str | None, asunto: str, cuerpo: str, tipo:
                 msg["X-Pulso-Salida"] = "1"
                 if hilo:
                     msg["X-Pulso-Hilo"] = hilo
-                msg.set_content(cuerpo + "\n\n—\nPulso, el agente de la natillera. Nada se cobra ni se mueve sin aprobación.\n")
+                msg.set_content(cuerpo + "\n\n—\nPulso, el agente del parche. Nada se cobra ni se mueve sin aprobación.\n")
                 doc["gmail_id"] = gmail.Gmail().enviar(msg)
                 doc["estado"] = "enviado"
         except Exception as err:  # noqa: BLE001 — el envío falla sin romper el flujo; queda pendiente

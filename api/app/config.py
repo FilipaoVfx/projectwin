@@ -59,7 +59,7 @@ class Ajustes(BaseSettings):
     # Radar del stack: lee de Gmail los correos de cobro de servicios (ver app/stack y docs/stack.md).
     radar_activo: bool = True  # escucha solo si hay un token de Gmail en <dir_datos>/gmail
     radar_intervalo_s: float = 60
-    radar_consulta: str = 'in:inbox (subject:"[pulso demo]" OR subject:"[natillera]" OR subject:"pulso voto" OR subject:"pulso privado")'
+    radar_consulta: str = 'in:inbox (subject:"[pulso demo]" OR subject:"[parche]" OR subject:"pulso voto" OR subject:"pulso privado")'
     radar_lector: Literal["auto", "ia", "reglas"] = "auto"  # auto: IA y, si no hay, reglas
 
     # Funciones que NO existen en la app oficial de Belo (natillera, grupos, radar del stack): no leen el MCP. Su única

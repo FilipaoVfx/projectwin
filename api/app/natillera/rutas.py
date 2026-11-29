@@ -34,11 +34,11 @@ class MiembroEntrada(BaseModel):
 
 
 class NatilleraEntrada(BaseModel):
-    nombre: str = Field(examples=["Natillera Los Amigos"])
+    nombre: str = Field(examples=["Parche Los Amigos"])
     reglamento: str = Field(examples=[motor.REGLAMENTO_EJEMPLO], description="En lenguaje natural; se compila y lo confirmas")
     miembros: list[MiembroEntrada] = Field(default_factory=list)
     bancos: list[str] = Field(default_factory=list, description="Dominios de los bancos cuyas alertas se aceptan (p. ej. «bancolombia.com.co»)")
-    correo_tesorero: str | None = Field(None, description="El buzón de la natillera; por defecto, la cuenta de Gmail conectada")
+    correo_tesorero: str | None = Field(None, description="El buzón del parche; por defecto, la cuenta de Gmail conectada")
 
 
 def crear(nombre: str, reglamento: str, miembros: list[dict], bancos: list[str], inicio: date | None = None, confirmar: bool = False,
@@ -56,7 +56,7 @@ def crear(nombre: str, reglamento: str, miembros: list[dict], bancos: list[str],
     reglas = {k: v for k, v in compiladas.items() if k != "dudas"}
     errores = motor.validar_reglas(reglas)
     g = e.docs.crear("grupos", {
-        "nombre": nombre, "descripcion": "Natillera administrada por Pulso", "moneda": "COLt", "tipo": "natillera", "custodio_belotag": perfil.get("belotag"),
+        "nombre": nombre, "descripcion": "Parche administrado por Pulso", "moneda": "COLt", "tipo": "natillera", "custodio_belotag": perfil.get("belotag"),
         "reglas": {"aporte_minimo": str(reglas["cuota"]["monto"]), "frecuencia": "mensual" if reglas["cuota"]["periodicidad"] == "mensual" else "mensual",
                    "dia_aporte": reglas["cuota"]["fechas_limite"][0] if reglas["cuota"].get("fechas_limite") else 5, "aprobacion_retiros": "mayoria",
                    "retiro_maximo_pct": "0", "penalidad_salida_pct": "0", "permite_salida": True},

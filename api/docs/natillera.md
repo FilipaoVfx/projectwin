@@ -1,6 +1,8 @@
-# Natillera: un agente proactivo para un grupo
+# Parches: un agente proactivo para un grupo
 
-> «Pulse lee tu correo para ayudarte a ti. Pulso lee el correo de la natillera para ayudar al grupo, sin que nadie vea lo de nadie.»
+> **Nombre visible: «Parche».** En la app, los correos y los resúmenes, el fondo de ahorro entre amigos se llama *parche* (p. ej. «Parche Los Amigos»; los correos llevan `[parche]` en el asunto). En el código, las rutas (`/natilleras`) y el modelo conserva el nombre técnico `natillera`.
+
+> «Pulse lee tu correo para ayudarte a ti. Pulso lee el correo del parche para ayudar al grupo, sin que nadie vea lo de nadie.»
 
 La natillera implementa el documento de requerimientos «Pulso — Agente proactivo para natilleras» (v0.1). No es un sistema aparte: **una natillera es un grupo** (`tipo: natillera`) cuyo custodio es el tesorero. Pulso **no custodia plata** (D3): la caja es la cuenta del tesorero, y Pulso lleva el libro, concilia, recuerda, propone y prepara.
 

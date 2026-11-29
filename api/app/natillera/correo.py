@@ -8,7 +8,7 @@ Cada correo se clasifica y se extrae a un esquema estricto (con IA o, si no hay,
 - **Préstamo, voto, promesa**: se registran y se responde en privado. Nada de lo que diga un correo cambia reglas ni registra pagos.
 
 Convención de la demo (una sola cuenta de Gmail): los correos de los miembros salen del buzón con `Reply-To` en la
-dirección del miembro (`felipearango306+juan@gmail.com`), y la natillera se identifica por `[natillera]` en el asunto.
+dirección del miembro (`felipearango306+juan@gmail.com`), y los correos del parche llevan `[parche]` en el asunto (en la app y los correos se llama «Parche»).
 """
 
 from __future__ import annotations
@@ -158,7 +158,7 @@ async def interpretar(c: dict, base: date) -> tuple[dict, str]:
 
 def es_de_natillera(c: dict) -> bool:
     s = c["asunto"].lower()
-    if "[natillera]" in s or "pulso voto" in s or "pulso privado" in s:
+    if "[parche]" in s or "pulso voto" in s or "pulso privado" in s:
         return bool(servicio.natilleras())
     return any(servicio.por_correo(g, c.get("reply_to") or c["remitente"]) for g in servicio.natilleras())
 
