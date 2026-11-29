@@ -4,6 +4,7 @@ Documentación interactiva en /docs (Swagger) y /redoc. Guías en api/docs/.
 """
 
 import asyncio
+import os
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -84,6 +85,14 @@ async def vida(_: FastAPI):
                 ahora = datetime.now(ZoneInfo(a.zona_horaria))
                 if ahora.strftime("%H:%M") >= a.agente_hora_pulso and not e.docs.listar("pulso", lambda d: d["fecha"] == ahora.date().isoformat()):
                     await e.agente.pulso()
+                    if os.environ.get("OPENAI_API_KEY"):
+                        # El análisis con IA (crítico → motor → explicador) corre después, de fondo; el Pulso lo muestra al terminar.
+                        from .cerebro import analizar
+
+                        try:
+                            await analizar()
+                        except Exception:  # noqa: BLE001
+                            logging.getLogger("pulso").exception("Pulso diario: el análisis con IA falló; el Pulso sigue sin él")
             except Exception:  # noqa: BLE001
                 logging.getLogger("pulso").exception("Pulso diario: falló esta vuelta")
             await asyncio.sleep(60)
