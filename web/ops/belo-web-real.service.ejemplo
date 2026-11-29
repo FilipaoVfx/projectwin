@@ -1,0 +1,14 @@
+[Unit]
+Description=Belo Life: interfaz publicada (real, :5180)
+After=network-online.target pulso-api-real.service
+Wants=pulso-api-real.service
+
+[Service]
+WorkingDirectory=/root/hackaton30xBelo/web
+EnvironmentFile=/root/hackaton30xBelo/web/.env.real
+ExecStart=/usr/bin/node scripts/serve.mjs --dist
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

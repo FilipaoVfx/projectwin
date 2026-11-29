@@ -1,0 +1,27 @@
+{
+  "name": "Belo Life — Tu vida, tu dinero",
+  "short_name": "Belo Life",
+  "description": "Tu agente económico con reglas claras: propone, explica y nunca mueve tu dinero sin tu OK.",
+  "id": "/",
+  "start_url": "/?origen=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#151515",
+  "theme_color": "#151515",
+  "lang": "es",
+  "dir": "ltr",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {"src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name": "Mi agente", "short_name": "Agente", "url": "/#agente", "icons": [{"src": "/assets/icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Mi stack", "short_name": "Stack", "url": "/#stack", "icons": [{"src": "/assets/icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Mi economía", "short_name": "Economía", "url": "/#economia", "icons": [{"src": "/assets/icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

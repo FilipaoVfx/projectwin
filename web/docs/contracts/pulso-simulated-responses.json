@@ -1,0 +1,1853 @@
+{
+  "/salud": {
+    "ok": true,
+    "version": "0.2.0",
+    "modo": "simulado",
+    "conectado": true,
+    "ia": {
+      "proveedor": "ninguna",
+      "modelo": null,
+      "disponible": false
+    }
+  },
+  "/perfil": {
+    "id": "yo",
+    "nombre": "Valentina R\u00edos",
+    "belotag": "valen.rios",
+    "moneda_base": "COLt",
+    "colchon_minimo": {
+      "monto": "300000",
+      "moneda": "COLt"
+    },
+    "pais": "CO",
+    "actualizado": "2026-11-28T21:41:18.762158Z",
+    "creado": "2026-11-28T21:41:18.762158Z"
+  },
+  "/cuenta/saldos": [
+    {
+      "moneda": "USDT",
+      "nombre": "Tether",
+      "tipo": "crypto",
+      "disponible": "1450.000000",
+      "rendimiento_anual": "0.10",
+      "ganado": {
+        "total": "0.420000",
+        "today": "0.000000",
+        "month": "0.000000"
+      }
+    },
+    {
+      "moneda": "USDC",
+      "nombre": "USD Coin",
+      "tipo": "crypto",
+      "disponible": "200.000000",
+      "rendimiento_anual": "0.08",
+      "ganado": {
+        "total": "0.000000",
+        "today": "0.000000",
+        "month": "0.000000"
+      }
+    },
+    {
+      "moneda": "COLt",
+      "nombre": "Peso colombiano",
+      "tipo": "local",
+      "disponible": "380000.000000",
+      "rendimiento_anual": "0.14",
+      "ganado": {
+        "total": "1830.000000",
+        "today": "0.000000",
+        "month": "0.000000"
+      }
+    },
+    {
+      "moneda": "ARGt",
+      "nombre": "Peso argentino",
+      "tipo": "local",
+      "disponible": "0.000000",
+      "rendimiento_anual": "0.25",
+      "ganado": {
+        "total": "0.000000",
+        "today": "0.000000",
+        "month": "0.000000"
+      }
+    }
+  ],
+  "/cuenta/movimientos": {
+    "movimientos": [
+      {
+        "id": "4bacea84-a469-4bfb-bdd7-4500822c95ea",
+        "tipo": "transfer",
+        "estado": "success",
+        "monto": "1200000.000000",
+        "moneda": "COLt",
+        "contraparte": "Inmobiliaria Laureles",
+        "comision": "0",
+        "conversion": null,
+        "creado": "2026-11-18T21:41:18.130641Z",
+        "crudo": {
+          "id": "4bacea84-a469-4bfb-bdd7-4500822c95ea",
+          "type": "transfer",
+          "status": "success",
+          "amount": "1200000.000000",
+          "currency": "COLt",
+          "metadata": {},
+          "receipt": {
+            "counterparty": {
+              "name": "Inmobiliaria Laureles",
+              "bank": null,
+              "belotag": "arriendo.demo",
+              "account": null,
+              "accountType": null
+            },
+            "debits": [],
+            "netAmount": "1200000.000000",
+            "netCurrency": "COLt",
+            "fee": "0",
+            "feeCurrency": "COLt",
+            "taxes": null,
+            "taxCurrency": null,
+            "conversion": null,
+            "network": null,
+            "transactionHash": null,
+            "explorerUrl": null,
+            "bankReference": null
+          },
+          "approval": null,
+          "createdAt": "2026-11-18T21:41:18.130641Z",
+          "updatedAt": "2026-11-18T21:41:18.130641Z"
+        }
+      },
+      {
+        "id": "0505c490-0716-459e-ba61-4bc6f52ddfdf",
+        "tipo": "swap",
+        "estado": "success",
+        "monto": "400000.000000",
+        "moneda": "COLt",
+        "contraparte": null,
+        "comision": "0",
+        "conversion": null,
+        "creado": "2026-11-17T21:41:18.130623Z",
+        "crudo": {
+          "id": "0505c490-0716-459e-ba61-4bc6f52ddfdf",
+          "type": "swap",
+          "status": "success",
+          "amount": "400000.000000",
+          "currency": "COLt",
+          "metadata": {},
+          "receipt": {
+            "counterparty": null,
+            "debits": [],
+            "netAmount": "400000.000000",
+            "netCurrency": "COLt",
+            "fee": "0",
+            "feeCurrency": "COLt",
+            "taxes": null,
+            "taxCurrency": null,
+            "conversion": null,
+            "network": null,
+            "transactionHash": null,
+            "explorerUrl": null,
+            "bankReference": null
+          },
+          "approval": null,
+          "createdAt": "2026-11-17T21:41:18.130623Z",
+          "updatedAt": "2026-11-17T21:41:18.130623Z"
+        }
+      },
+      {
+        "id": "8760e052-6d46-473f-966c-bcfb75d003c7",
+        "tipo": "deposit",
+        "estado": "success",
+        "monto": "300.000000",
+        "moneda": "USDT",
+        "contraparte": "Cliente Miami LLC",
+        "comision": "0",
+        "conversion": null,
+        "creado": "2026-11-16T21:41:18.130575Z",
+        "crudo": {
+          "id": "8760e052-6d46-473f-966c-bcfb75d003c7",
+          "type": "deposit",
+          "status": "success",
+          "amount": "300.000000",
+          "currency": "USDT",
+          "metadata": {},
+          "receipt": {
+            "counterparty": {
+              "name": "Cliente Miami LLC",
+              "bank": null,
+              "belotag": null,
+              "account": null,
+              "accountType": null
+            },
+            "debits": [],
+            "netAmount": "300.000000",
+            "netCurrency": "USDT",
+            "fee": "0",
+            "feeCurrency": "USDT",
+            "taxes": null,
+            "taxCurrency": null,
+            "conversion": null,
+            "network": null,
+            "transactionHash": null,
+            "explorerUrl": null,
+            "bankReference": null
+          },
+          "approval": null,
+          "createdAt": "2026-11-16T21:41:18.130575Z",
+          "updatedAt": "2026-11-16T21:41:18.130575Z"
+        }
+      }
+    ],
+    "paginacion": {
+      "total": 3,
+      "limit": 20,
+      "currentPage": 1,
+      "nextPage": null,
+      "prevPage": null
+    }
+  },
+  "/cuenta/contactos": [
+    {
+      "id": "64f0c0ffee0000000000a001",
+      "name": "Ana Restrepo",
+      "nickname": "Ana (socia)",
+      "belotag": "ana.demo",
+      "isFavorite": true,
+      "tier": "favorite",
+      "lastTransferAt": "2026-11-25T21:41:18.130540Z",
+      "accounts": [
+        {
+          "currency": null,
+          "ownerName": "Ana Restrepo",
+          "addresses": [
+            {
+              "addressType": "BELOTAG",
+              "address": "ana.demo",
+              "network": null,
+              "country": null,
+              "fields": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "64f0c0ffee0000000000a002",
+      "name": "Arriendo Laureles",
+      "nickname": "Arriendo",
+      "belotag": "arriendo.demo",
+      "isFavorite": false,
+      "tier": "recent",
+      "lastTransferAt": "2026-10-31T21:41:18.130567Z",
+      "accounts": [
+        {
+          "currency": "COLt",
+          "ownerName": "Inmobiliaria Laureles",
+          "addresses": [
+            {
+              "addressType": "BELOTAG",
+              "address": "arriendo.demo",
+              "network": null,
+              "country": null,
+              "fields": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "/operaciones": [],
+  "/grupos": [
+    {
+      "id": "6ad86ee3b80a",
+      "creado": "2026-09-01T12:00:00Z",
+      "actualizado": "2026-11-28T21:41:18.826902Z",
+      "nombre": "Vaca para Cartagena",
+      "descripcion": "Ahorro de los cuatro para el viaje de mitad de a\u00f1o",
+      "moneda": "USDT",
+      "custodio_belotag": "valen.rios",
+      "reglas": {
+        "aporte_minimo": "50",
+        "frecuencia": "mensual",
+        "dia_aporte": 5,
+        "aprobacion_retiros": "mayoria",
+        "retiro_maximo_pct": "100",
+        "penalidad_salida_pct": "10",
+        "permite_salida": true
+      },
+      "metas": [
+        {
+          "id": "meta01",
+          "nombre": "Viaje a Cartagena",
+          "monto_objetivo": "2000",
+          "fecha_objetivo": "2027-06-28",
+          "creada": "2026-09-01",
+          "asignado": "350.00",
+          "progreso_pct": "17.5",
+          "cumplida": false
+        }
+      ],
+      "aportes": [
+        {
+          "id": "ap-yo-0",
+          "miembro_id": "yo",
+          "monto": "50.00",
+          "fecha": "2026-09-05",
+          "nota": null,
+          "operacion_id": null,
+          "estado": "apartado"
+        },
+        {
+          "id": "ap-ana-0",
+          "miembro_id": "ana01",
+          "monto": "50.00",
+          "fecha": "2026-09-05",
+          "nota": null,
+          "operacion_id": null,
+          "estado": "completado",
+          "verificado": "demo"
+        },
+        {
+          "id": "ap-yo-1",
+          "miembro_id": "yo",
+          "monto": "50.00",
+          "fecha": "2026-10-05",
+          "nota": null,
+          "operacion_id": null,
+          "estado": "apartado"
+        },
+        {
+          "id": "ap-ana-1",
+          "miembro_id": "ana01",
+          "monto": "50.00",
+          "fecha": "2026-10-05",
+          "nota": null,
+          "operacion_id": null,
+          "estado": "completado",
+          "verificado": "demo"
+        },
+        {
+          "id": "ap-yo-2",
+          "miembro_id": "yo",
+          "monto": "50.00",
+          "fecha": "2026-11-05",
+          "nota": null,
+          "operacion_id": null,
+          "estado": "apartado"
+        },
+        {
+          "id": "ap-ana-2",
+          "miembro_id": "ana01",
+          "monto": "50.00",
+          "fecha": "2026-11-05",
+          "nota": null,
+          "operacion_id": null,
+          "estado": "completado",
+          "verificado": "demo"
+        },
+        {
+          "id": "ap-cam-0",
+          "miembro_id": "cam01",
+          "monto": "50.00",
+          "fecha": "2026-09-05",
+          "nota": null,
+          "operacion_id": null,
+          "estado": "completado",
+          "verificado": "demo"
+        }
+      ],
+      "retiros": [],
+      "estado": "activo",
+      "saldo": "350.00",
+      "miembros": [
+        {
+          "id": "yo",
+          "nombre": "Valentina R\u00edos",
+          "belotag": "valen.rios",
+          "rol": "administrador",
+          "estado": "activo",
+          "es_yo": true,
+          "desde": "2026-09-01",
+          "capacidad_mensual": null,
+          "aportado": "150.00",
+          "retirado": "0.00",
+          "neto": "150.00",
+          "al_dia": true,
+          "esperado_a_hoy": "150.00"
+        },
+        {
+          "id": "ana01",
+          "nombre": "Ana Restrepo",
+          "belotag": "ana.demo",
+          "rol": "integrante",
+          "estado": "activo",
+          "es_yo": false,
+          "desde": "2026-09-01",
+          "capacidad_mensual": "60",
+          "aportado": "150.00",
+          "retirado": "0.00",
+          "neto": "150.00",
+          "al_dia": true,
+          "esperado_a_hoy": "150.00"
+        },
+        {
+          "id": "cam01",
+          "nombre": "Camilo Duque",
+          "belotag": "camilo.demo",
+          "rol": "integrante",
+          "estado": "activo",
+          "es_yo": false,
+          "desde": "2026-09-01",
+          "capacidad_mensual": "40",
+          "aportado": "50.00",
+          "retirado": "0.00",
+          "neto": "50.00",
+          "al_dia": false,
+          "esperado_a_hoy": "150.00"
+        },
+        {
+          "id": "sof01",
+          "nombre": "Sof\u00eda G\u00f3mez",
+          "belotag": "sofi.demo",
+          "rol": "integrante",
+          "estado": "invitado",
+          "es_yo": false,
+          "desde": null,
+          "capacidad_mensual": null,
+          "aportado": "0.00",
+          "retirado": "0.00",
+          "neto": "0.00",
+          "al_dia": true,
+          "esperado_a_hoy": "0.00"
+        }
+      ],
+      "activos": 3,
+      "proximo_aporte": "2026-12-05",
+      "custodio_soy_yo": true,
+      "invitaciones_pendientes": 1
+    }
+  ],
+  "/economia/metas": [
+    {
+      "id": "d01b010b043f",
+      "creado": "2026-07-28T12:00:00Z",
+      "actualizado": "2026-11-28T21:41:18.775868Z",
+      "nombre": "Colch\u00f3n de 3 meses",
+      "monto_objetivo": "4000000",
+      "moneda": "COLt",
+      "fecha_objetivo": "2027-05-28",
+      "ahorrado": "300000",
+      "prioridad": "alta",
+      "aporte_mensual": null,
+      "estado": "activa",
+      "origen": "demo",
+      "progreso": {
+        "progreso_pct": "7.5",
+        "faltante": "3700000.00",
+        "meses_restantes": 6,
+        "aporte_mensual_requerido": "616666.67",
+        "al_dia": false,
+        "esperado_a_hoy": "1618421.05"
+      }
+    },
+    {
+      "id": "7a4a1c6a1435",
+      "creado": "2026-11-28T21:41:18.774517Z",
+      "actualizado": "2026-11-28T21:41:18.774517Z",
+      "nombre": "Viaje a Brasil",
+      "monto_objetivo": "800",
+      "moneda": "USDT",
+      "fecha_objetivo": "2027-06-28",
+      "ahorrado": "120",
+      "prioridad": "media",
+      "aporte_mensual": "80",
+      "estado": "activa",
+      "origen": "demo",
+      "progreso": {
+        "progreso_pct": "15.0",
+        "faltante": "680.00",
+        "meses_restantes": 7,
+        "aporte_mensual_requerido": "97.14",
+        "al_dia": true,
+        "esperado_a_hoy": "0.00"
+      }
+    }
+  ],
+  "/economia/resumen": {
+    "moneda_base": "COLt",
+    "total": "6897500.00",
+    "saldos": [
+      {
+        "moneda": "USDT",
+        "nombre": "Tether",
+        "tipo": "crypto",
+        "disponible": "1450.000000",
+        "rendimiento_anual": "0.10",
+        "ganado": {
+          "total": "0.420000",
+          "today": "0.000000",
+          "month": "0.000000"
+        },
+        "en_moneda_base": "5727500.00"
+      },
+      {
+        "moneda": "USDC",
+        "nombre": "USD Coin",
+        "tipo": "crypto",
+        "disponible": "200.000000",
+        "rendimiento_anual": "0.08",
+        "ganado": {
+          "total": "0.000000",
+          "today": "0.000000",
+          "month": "0.000000"
+        },
+        "en_moneda_base": "790000.00"
+      },
+      {
+        "moneda": "COLt",
+        "nombre": "Peso colombiano",
+        "tipo": "local",
+        "disponible": "380000.000000",
+        "rendimiento_anual": "0.14",
+        "ganado": {
+          "total": "1830.000000",
+          "today": "0.000000",
+          "month": "0.000000"
+        },
+        "en_moneda_base": "380000.00"
+      },
+      {
+        "moneda": "ARGt",
+        "nombre": "Peso argentino",
+        "tipo": "local",
+        "disponible": "0.000000",
+        "rendimiento_anual": "0.25",
+        "ganado": {
+          "total": "0.000000",
+          "today": "0.000000",
+          "month": "0.000000"
+        },
+        "en_moneda_base": "0.00"
+      }
+    ],
+    "rendimiento_anual_ponderado": "0.0999",
+    "rendimiento_mensual_estimado": "57429.17",
+    "obligaciones_30_dias": {
+      "cantidad": 4,
+      "total": "1433650.00",
+      "vencidas": 0,
+      "proxima": {
+        "concepto": "Plan de celular",
+        "fecha": "2026-11-30",
+        "monto": "45000.00",
+        "moneda": "COLt"
+      }
+    },
+    "ingresos_esperados_30_dias": {
+      "cantidad": 2,
+      "total": "6000000.00"
+    },
+    "metas": [
+      {
+        "id": "d01b010b043f",
+        "nombre": "Colch\u00f3n de 3 meses",
+        "progreso_pct": "7.5",
+        "al_dia": false
+      },
+      {
+        "id": "7a4a1c6a1435",
+        "nombre": "Viaje a Brasil",
+        "progreso_pct": "15.0",
+        "al_dia": true
+      }
+    ],
+    "disponibilidad": {
+      "libre": "4847850.00",
+      "faltante": "0.00",
+      "explicacion": "De tus 6.897.500 COLt, 1.433.650 ya est\u00e1n comprometidos en 4 pagos de los pr\u00f3ximos 30 d\u00edas, 300.000 son tu colch\u00f3n y 316.000 van a tus metas. Lo realmente libre son 4.847.850 COLt."
+    },
+    "sin_tasa": [],
+    "fuentes_tasas": {
+      "USDT": "fija",
+      "USDC": "fija",
+      "COLt": "simulado",
+      "ARGt": "simulado"
+    }
+  },
+  "/economia/proyeccion": {
+    "moneda_base": "COLt",
+    "dias": 30,
+    "conservador": false,
+    "resumen": {
+      "saldo_inicial": "6897500.00",
+      "saldo_final": "11531464.92",
+      "saldo_minimo": {
+        "fecha": "2026-12-10",
+        "saldo": "5484720.42"
+      },
+      "entradas": "6000000.00",
+      "salidas": "1433650.00",
+      "rendimiento": "67614.92",
+      "dias_bajo_colchon": 0,
+      "dias_en_negativo": 0
+    },
+    "alertas": [],
+    "serie": [
+      {
+        "fecha": "2026-11-28",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "0.00",
+        "saldo": "6897500.00",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-11-29",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1888.08",
+        "saldo": "6899388.08",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-11-30",
+        "entradas": "0.00",
+        "salidas": "45000.00",
+        "rendimiento": "1888.60",
+        "saldo": "6856276.68",
+        "movimientos": [
+          {
+            "concepto": "Plan de celular",
+            "tipo": "obligacion",
+            "monto": "-45000.00",
+            "moneda": "COLt"
+          }
+        ]
+      },
+      {
+        "fecha": "2026-12-01",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1876.80",
+        "saldo": "6858153.48",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-02",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1877.31",
+        "saldo": "6860030.79",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-03",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1877.83",
+        "saldo": "6861908.62",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-04",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1878.34",
+        "saldo": "6863786.96",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-05",
+        "entradas": "0.00",
+        "salidas": "1200000.00",
+        "rendimiento": "1878.85",
+        "saldo": "5665665.81",
+        "movimientos": [
+          {
+            "concepto": "Arriendo",
+            "tipo": "obligacion",
+            "monto": "-1200000.00",
+            "moneda": "COLt"
+          }
+        ]
+      },
+      {
+        "fecha": "2026-12-06",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1550.89",
+        "saldo": "5667216.70",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-07",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1551.31",
+        "saldo": "5668768.01",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-08",
+        "entradas": "0.00",
+        "salidas": "98750.00",
+        "rendimiento": "1551.74",
+        "saldo": "5571569.74",
+        "movimientos": [
+          {
+            "concepto": "Adobe Creative Cloud",
+            "tipo": "obligacion",
+            "monto": "-25.000000",
+            "moneda": "USDT"
+          }
+        ]
+      },
+      {
+        "fecha": "2026-12-09",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1525.13",
+        "saldo": "5573094.87",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-10",
+        "entradas": "0.00",
+        "salidas": "89900.00",
+        "rendimiento": "1525.55",
+        "saldo": "5484720.42",
+        "movimientos": [
+          {
+            "concepto": "Internet",
+            "tipo": "obligacion",
+            "monto": "-89900.00",
+            "moneda": "COLt"
+          }
+        ]
+      },
+      {
+        "fecha": "2026-12-11",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1501.36",
+        "saldo": "5486221.78",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-12",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1501.77",
+        "saldo": "5487723.54",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-13",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1502.18",
+        "saldo": "5489225.72",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-14",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "1502.59",
+        "saldo": "5490728.31",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-15",
+        "entradas": "4740000.00",
+        "salidas": "0.00",
+        "rendimiento": "1503.00",
+        "saldo": "10232231.31",
+        "movimientos": [
+          {
+            "concepto": "Pago cliente Miami",
+            "tipo": "ingreso",
+            "monto": "1200.000000",
+            "moneda": "USDT"
+          }
+        ]
+      },
+      {
+        "fecha": "2026-12-16",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "2800.91",
+        "saldo": "10235032.22",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-17",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "2801.68",
+        "saldo": "10237833.90",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-18",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "2802.45",
+        "saldo": "10240636.35",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-19",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "2803.21",
+        "saldo": "10243439.56",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-20",
+        "entradas": "1260000.00",
+        "salidas": "0.00",
+        "rendimiento": "2803.98",
+        "saldo": "11506243.54",
+        "movimientos": [
+          {
+            "concepto": "Proyecto de branding local",
+            "tipo": "ingreso",
+            "monto": "1260000.00",
+            "moneda": "COLt"
+          }
+        ]
+      },
+      {
+        "fecha": "2026-12-21",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "3149.65",
+        "saldo": "11509393.20",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-22",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "3150.52",
+        "saldo": "11512543.71",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-23",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "3151.38",
+        "saldo": "11515695.09",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-24",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "3152.24",
+        "saldo": "11518847.33",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-25",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "3153.10",
+        "saldo": "11522000.43",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-26",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "3153.97",
+        "saldo": "11525154.40",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-27",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "3154.83",
+        "saldo": "11528309.23",
+        "movimientos": []
+      },
+      {
+        "fecha": "2026-12-28",
+        "entradas": "0.00",
+        "salidas": "0.00",
+        "rendimiento": "3155.69",
+        "saldo": "11531464.92",
+        "movimientos": []
+      }
+    ],
+    "sin_tasa": []
+  },
+  "/economia/eventos": [
+    {
+      "id": "d9a15f554cdc",
+      "creado": "2026-11-28T21:41:18.823957Z",
+      "actualizado": "2026-11-28T21:41:18.823957Z",
+      "tipo": "gasto",
+      "descripcion": "Factura de Supermercado Laureles por 103.500 COLt",
+      "monto": "103500.00",
+      "moneda": "COLt",
+      "fecha": "2026-11-25",
+      "origen": "demo",
+      "datos": {
+        "factura_id": "546ac7e3a690"
+      },
+      "fuente": "pulso"
+    },
+    {
+      "id": "5b8360f1966f",
+      "creado": "2026-11-28T21:41:18.810860Z",
+      "actualizado": "2026-11-28T21:41:18.810860Z",
+      "tipo": "gasto",
+      "descripcion": "Factura de Supermercado Laureles por 99.200 COLt",
+      "monto": "99200.00",
+      "moneda": "COLt",
+      "fecha": "2026-10-25",
+      "origen": "demo",
+      "datos": {
+        "factura_id": "671f21cd4415"
+      },
+      "fuente": "pulso"
+    },
+    {
+      "id": "c92799ff872b",
+      "creado": "2026-11-28T21:41:18.797724Z",
+      "actualizado": "2026-11-28T21:41:18.797724Z",
+      "tipo": "gasto",
+      "descripcion": "Factura de Supermercado Laureles por 95.800 COLt",
+      "monto": "95800.00",
+      "moneda": "COLt",
+      "fecha": "2026-09-25",
+      "origen": "demo",
+      "datos": {
+        "factura_id": "840c5a265414"
+      },
+      "fuente": "pulso"
+    },
+    {
+      "id": "0e8a74dea16e",
+      "creado": "2026-11-28T21:41:18.785934Z",
+      "actualizado": "2026-11-28T21:41:18.785934Z",
+      "tipo": "gasto",
+      "descripcion": "Factura de Supermercado Laureles por 93.200 COLt",
+      "monto": "93200.00",
+      "moneda": "COLt",
+      "fecha": "2026-08-25",
+      "origen": "demo",
+      "datos": {
+        "factura_id": "e549239245aa"
+      },
+      "fuente": "pulso"
+    },
+    {
+      "id": "4bacea84-a469-4bfb-bdd7-4500822c95ea",
+      "tipo": "movimiento.transfer",
+      "descripcion": "transfer 1200000.000000 COLt \u00b7 Inmobiliaria Laureles",
+      "monto": "1200000.000000",
+      "moneda": "COLt",
+      "fecha": "2026-11-18",
+      "creado": "2026-11-18T21:41:18.130641Z",
+      "fuente": "belo",
+      "estado": "success"
+    },
+    {
+      "id": "0505c490-0716-459e-ba61-4bc6f52ddfdf",
+      "tipo": "movimiento.swap",
+      "descripcion": "swap 400000.000000 COLt",
+      "monto": "400000.000000",
+      "moneda": "COLt",
+      "fecha": "2026-11-17",
+      "creado": "2026-11-17T21:41:18.130623Z",
+      "fuente": "belo",
+      "estado": "success"
+    },
+    {
+      "id": "8760e052-6d46-473f-966c-bcfb75d003c7",
+      "tipo": "movimiento.deposit",
+      "descripcion": "deposit 300.000000 USDT \u00b7 Cliente Miami LLC",
+      "monto": "300.000000",
+      "moneda": "USDT",
+      "fecha": "2026-11-16",
+      "creado": "2026-11-16T21:41:18.130575Z",
+      "fuente": "belo",
+      "estado": "success"
+    }
+  ],
+  "/economia/obligaciones": [
+    {
+      "id": "207eb0a29b9a",
+      "creado": "2026-11-28T21:41:18.763801Z",
+      "actualizado": "2026-11-28T21:41:18.763801Z",
+      "nombre": "Arriendo",
+      "monto": "1200000",
+      "moneda": "COLt",
+      "vence": "2026-12-05",
+      "recurrencia": "mensual",
+      "categoria": "vivienda",
+      "prioridad": "alta",
+      "destino": "arriendo.demo",
+      "tipo_destino": "BELOTAG",
+      "estado": "pendiente",
+      "pagadas": [],
+      "origen": "demo",
+      "notas": null
+    },
+    {
+      "id": "17f2432e6c65",
+      "creado": "2026-11-28T21:41:18.765100Z",
+      "actualizado": "2026-11-28T21:41:18.765100Z",
+      "nombre": "Plan de celular",
+      "monto": "45000",
+      "moneda": "COLt",
+      "vence": "2026-11-30",
+      "recurrencia": "mensual",
+      "categoria": "servicios",
+      "prioridad": "media",
+      "destino": "claro.demo",
+      "tipo_destino": "BELOTAG",
+      "estado": "pendiente",
+      "pagadas": [],
+      "origen": "demo",
+      "notas": null
+    },
+    {
+      "id": "95abeff4e77c",
+      "creado": "2026-11-28T21:41:18.766751Z",
+      "actualizado": "2026-11-28T21:41:18.766751Z",
+      "nombre": "Internet",
+      "monto": "89900",
+      "moneda": "COLt",
+      "vence": "2026-12-10",
+      "recurrencia": "mensual",
+      "categoria": "servicios",
+      "prioridad": "media",
+      "destino": null,
+      "tipo_destino": "BELOTAG",
+      "estado": "pendiente",
+      "pagadas": [],
+      "origen": "demo",
+      "notas": null
+    },
+    {
+      "id": "c01779ad521f",
+      "creado": "2026-11-28T21:41:18.768181Z",
+      "actualizado": "2026-11-28T21:41:18.768181Z",
+      "nombre": "Adobe Creative Cloud",
+      "monto": "25",
+      "moneda": "USDT",
+      "vence": "2026-12-08",
+      "recurrencia": "mensual",
+      "categoria": "suscripcion",
+      "prioridad": "media",
+      "destino": null,
+      "tipo_destino": "BELOTAG",
+      "estado": "pendiente",
+      "pagadas": [],
+      "origen": "demo",
+      "notas": null
+    },
+    {
+      "id": "9252fc835d8b",
+      "creado": "2026-11-28T21:41:18.769673Z",
+      "actualizado": "2026-11-28T21:41:18.769673Z",
+      "nombre": "Declaraci\u00f3n de renta",
+      "monto": "2400000",
+      "moneda": "COLt",
+      "vence": "2027-01-15",
+      "recurrencia": "unica",
+      "categoria": "impuestos",
+      "prioridad": "alta",
+      "destino": null,
+      "tipo_destino": "BELOTAG",
+      "estado": "pendiente",
+      "pagadas": [],
+      "origen": "demo",
+      "notas": null
+    }
+  ],
+  "/economia/ingresos-esperados": [
+    {
+      "id": "83c3555cdd27",
+      "creado": "2026-11-28T21:41:18.770889Z",
+      "actualizado": "2026-11-28T21:41:18.770889Z",
+      "descripcion": "Pago cliente Miami",
+      "monto": "1200",
+      "moneda": "USDT",
+      "fecha": "2026-12-15",
+      "recurrencia": "mensual",
+      "pagador": "Cliente Miami LLC",
+      "probabilidad": 1.0,
+      "estado": "esperado",
+      "recibidas": [],
+      "origen": "demo"
+    },
+    {
+      "id": "75078c250381",
+      "creado": "2026-11-28T21:41:18.772202Z",
+      "actualizado": "2026-11-28T21:41:18.772202Z",
+      "descripcion": "Proyecto de branding local",
+      "monto": "1800000",
+      "moneda": "COLt",
+      "fecha": "2026-12-20",
+      "recurrencia": "unica",
+      "pagador": "Caf\u00e9 Laureles",
+      "probabilidad": 0.7,
+      "estado": "esperado",
+      "recibidas": [],
+      "origen": "demo"
+    },
+    {
+      "id": "b71b8b2aa023",
+      "creado": "2026-11-28T21:41:18.773437Z",
+      "actualizado": "2026-11-28T21:41:18.773437Z",
+      "descripcion": "Cliente Bogot\u00e1 (logo)",
+      "monto": "300",
+      "moneda": "USDT",
+      "fecha": "2026-11-20",
+      "recurrencia": "unica",
+      "pagador": "Estudio Bogot\u00e1",
+      "probabilidad": 1.0,
+      "estado": "esperado",
+      "recibidas": [],
+      "origen": "demo"
+    }
+  ],
+  "/agente/estado": {
+    "activo": true,
+    "nivel_autonomia": "proponer",
+    "que_significa": "Recomienda y deja operaciones cotizadas esperando tu OK.",
+    "ultima_evaluacion": null,
+    "recomendaciones_pendientes": 0,
+    "operaciones_esperando_tu_ok": 0,
+    "operaciones_esperando_belo": 0,
+    "decisiones_hoy": 0,
+    "ia": {
+      "proveedor": "ninguna",
+      "modelo": null,
+      "disponible": false
+    },
+    "belo": {
+      "modo": "simulado",
+      "conectado": true
+    }
+  },
+  "/agente/permisos": {
+    "activo": true,
+    "nivel_autonomia": "proponer",
+    "que_significa": "Recomienda y deja operaciones cotizadas esperando tu OK.",
+    "tope_autonomo": {
+      "USDT": "5",
+      "USDC": "5",
+      "COLt": "20000"
+    },
+    "topes_por_operacion": {
+      "USDT": "300",
+      "USDC": "300",
+      "COLt": "1500000",
+      "ARGt": "30000"
+    },
+    "monedas_protegidas": [],
+    "destinos_permitidos": [],
+    "tipos_permitidos": [
+      "conversion",
+      "transferencia"
+    ]
+  },
+  "/agente/auditoria": [
+    {
+      "id": "2b085c4a3a03",
+      "creado": "2026-11-28T21:41:18.825657Z",
+      "actualizado": "2026-11-28T21:41:18.825657Z",
+      "actor": "persona",
+      "accion": "captura.factura",
+      "detalle": "Factura de Supermercado Laureles por 103.500 COLt",
+      "referencia": {
+        "tipo": "factura",
+        "id": "546ac7e3a690"
+      }
+    },
+    {
+      "id": "b14e3680adde",
+      "creado": "2026-11-28T21:41:18.812232Z",
+      "actualizado": "2026-11-28T21:41:18.812232Z",
+      "actor": "persona",
+      "accion": "captura.factura",
+      "detalle": "Factura de Supermercado Laureles por 99.200 COLt",
+      "referencia": {
+        "tipo": "factura",
+        "id": "671f21cd4415"
+      }
+    },
+    {
+      "id": "297fdf420227",
+      "creado": "2026-11-28T21:41:18.799113Z",
+      "actualizado": "2026-11-28T21:41:18.799113Z",
+      "actor": "persona",
+      "accion": "captura.factura",
+      "detalle": "Factura de Supermercado Laureles por 95.800 COLt",
+      "referencia": {
+        "tipo": "factura",
+        "id": "840c5a265414"
+      }
+    },
+    {
+      "id": "00c4749430b2",
+      "creado": "2026-11-28T21:41:18.787037Z",
+      "actualizado": "2026-11-28T21:41:18.787037Z",
+      "actor": "persona",
+      "accion": "captura.factura",
+      "detalle": "Factura de Supermercado Laureles por 93.200 COLt",
+      "referencia": {
+        "tipo": "factura",
+        "id": "e549239245aa"
+      }
+    }
+  ],
+  "/agente/recomendaciones": [],
+  "/consumo/cesta": {
+    "moneda_base": "COLt",
+    "meses": 3,
+    "gasto_mensual_total": "99500.00",
+    "items": [
+      {
+        "producto": "leche entera",
+        "categoria": "supermercado",
+        "veces": 3,
+        "gasto_mensual_promedio": "27000.00",
+        "peso": "0.2714"
+      },
+      {
+        "producto": "cafe",
+        "categoria": "supermercado",
+        "veces": 3,
+        "gasto_mensual_promedio": "22466.67",
+        "peso": "0.2258"
+      },
+      {
+        "producto": "huevos",
+        "categoria": "supermercado",
+        "veces": 3,
+        "gasto_mensual_promedio": "17866.67",
+        "peso": "0.1796"
+      },
+      {
+        "producto": "aceite",
+        "categoria": "supermercado",
+        "veces": 3,
+        "gasto_mensual_promedio": "13733.33",
+        "peso": "0.1380"
+      },
+      {
+        "producto": "pan tajado",
+        "categoria": "supermercado",
+        "veces": 3,
+        "gasto_mensual_promedio": "10533.33",
+        "peso": "0.1059"
+      },
+      {
+        "producto": "arroz",
+        "categoria": "supermercado",
+        "veces": 3,
+        "gasto_mensual_promedio": "7900.00",
+        "peso": "0.0794"
+      }
+    ],
+    "por_categoria": [
+      {
+        "categoria": "supermercado",
+        "gasto_mensual_promedio": "99500.00",
+        "peso": "1.0000"
+      }
+    ]
+  },
+  "/consumo/precios": {
+    "productos": [
+      {
+        "producto": "cafe",
+        "moneda": "COLt",
+        "observaciones": 4,
+        "primer_precio": "21000.00",
+        "primera_fecha": "2026-08-25",
+        "ultimo_precio": "23900.00",
+        "ultima_fecha": "2026-11-25",
+        "variacion_pct": "13.81"
+      },
+      {
+        "producto": "huevos",
+        "moneda": "COLt",
+        "observaciones": 4,
+        "primer_precio": "16500.00",
+        "primera_fecha": "2026-08-25",
+        "ultimo_precio": "18500.00",
+        "ultima_fecha": "2026-11-25",
+        "variacion_pct": "12.12"
+      },
+      {
+        "producto": "leche entera",
+        "moneda": "COLt",
+        "observaciones": 4,
+        "primer_precio": "4200.00",
+        "primera_fecha": "2026-08-25",
+        "ultimo_precio": "4650.00",
+        "ultima_fecha": "2026-11-25",
+        "variacion_pct": "10.71"
+      },
+      {
+        "producto": "aceite",
+        "moneda": "COLt",
+        "observaciones": 4,
+        "primer_precio": "12900.00",
+        "primera_fecha": "2026-08-25",
+        "ultimo_precio": "14200.00",
+        "ultima_fecha": "2026-11-25",
+        "variacion_pct": "10.08"
+      },
+      {
+        "producto": "pan tajado",
+        "moneda": "COLt",
+        "observaciones": 4,
+        "primer_precio": "5000.00",
+        "primera_fecha": "2026-08-25",
+        "ultimo_precio": "5400.00",
+        "ultima_fecha": "2026-11-25",
+        "variacion_pct": "8.00"
+      },
+      {
+        "producto": "arroz",
+        "moneda": "COLt",
+        "observaciones": 4,
+        "primer_precio": "3800.00",
+        "primera_fecha": "2026-08-25",
+        "ultimo_precio": "4100.00",
+        "ultima_fecha": "2026-11-25",
+        "variacion_pct": "7.89"
+      }
+    ]
+  },
+  "/consumo/inflacion": {
+    "indice": "111.06",
+    "variacion_pct": "11.06",
+    "anualizada_pct": "51.6",
+    "periodo": {
+      "desde": "2026-08-25",
+      "hasta": "2026-11-25",
+      "dias": 92
+    },
+    "cobertura_de_la_cesta": "100.0",
+    "contribuciones": [
+      {
+        "producto": "cafe",
+        "peso": "0.2257",
+        "variacion_pct": "13.81",
+        "aporte_pct": "3.117"
+      },
+      {
+        "producto": "leche entera",
+        "peso": "0.2711",
+        "variacion_pct": "10.71",
+        "aporte_pct": "2.905"
+      },
+      {
+        "producto": "huevos",
+        "peso": "0.1790",
+        "variacion_pct": "12.12",
+        "aporte_pct": "2.170"
+      },
+      {
+        "producto": "aceite",
+        "peso": "0.1381",
+        "variacion_pct": "10.08",
+        "aporte_pct": "1.392"
+      },
+      {
+        "producto": "pan tajado",
+        "peso": "0.1062",
+        "variacion_pct": "8.00",
+        "aporte_pct": "0.850"
+      },
+      {
+        "producto": "arroz",
+        "peso": "0.0799",
+        "variacion_pct": "7.89",
+        "aporte_pct": "0.631"
+      }
+    ],
+    "productos_considerados": 6,
+    "explicacion": "Lo que compras subi\u00f3 11,06 % entre 2026-08-25 y 2026-11-25 (\u2248 51,63 % anual).",
+    "nota_metodologica": "\u00cdndice de Laspeyres sobre la cesta propia: pesos seg\u00fan el gasto de los \u00faltimos meses en las facturas registradas; relativo de precios = \u00faltimo precio unitario / primer precio unitario de cada producto en el per\u00edodo. Solo cuenta productos comprados al menos dos veces. No es el IPC oficial: mide tu canasta, no la del promedio."
+  },
+  "/consumo/facturas": [
+    {
+      "id": "546ac7e3a690",
+      "creado": "2026-11-28T21:41:18.813634Z",
+      "actualizado": "2026-11-28T21:41:18.813634Z",
+      "emisor": "Supermercado Laureles",
+      "identificacion_emisor": null,
+      "fecha": "2026-11-25",
+      "vencimiento": null,
+      "moneda": "COLt",
+      "moneda_original": "COP",
+      "total": "103500.00",
+      "referencia_pago": null,
+      "categoria": "supermercado",
+      "es_cuenta_por_pagar": false,
+      "items": [
+        {
+          "descripcion": "LECHE ENTERA",
+          "producto_normalizado": "leche entera",
+          "cantidad": "6",
+          "unidad": "un",
+          "precio_unitario": "4650",
+          "total": "27900"
+        },
+        {
+          "descripcion": "ARROZ",
+          "producto_normalizado": "arroz",
+          "cantidad": "2",
+          "unidad": "un",
+          "precio_unitario": "4100",
+          "total": "8200"
+        },
+        {
+          "descripcion": "HUEVOS",
+          "producto_normalizado": "huevos",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "18500",
+          "total": "18500"
+        },
+        {
+          "descripcion": "CAFE",
+          "producto_normalizado": "cafe",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "23900",
+          "total": "23900"
+        },
+        {
+          "descripcion": "PAN TAJADO",
+          "producto_normalizado": "pan tajado",
+          "cantidad": "2",
+          "unidad": "un",
+          "precio_unitario": "5400",
+          "total": "10800"
+        },
+        {
+          "descripcion": "ACEITE",
+          "producto_normalizado": "aceite",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "14200",
+          "total": "14200"
+        }
+      ],
+      "notas": null,
+      "archivo": null,
+      "origen": "demo"
+    },
+    {
+      "id": "671f21cd4415",
+      "creado": "2026-11-28T21:41:18.800522Z",
+      "actualizado": "2026-11-28T21:41:18.800522Z",
+      "emisor": "Supermercado Laureles",
+      "identificacion_emisor": null,
+      "fecha": "2026-10-25",
+      "vencimiento": null,
+      "moneda": "COLt",
+      "moneda_original": "COP",
+      "total": "99200.00",
+      "referencia_pago": null,
+      "categoria": "supermercado",
+      "es_cuenta_por_pagar": false,
+      "items": [
+        {
+          "descripcion": "LECHE ENTERA",
+          "producto_normalizado": "leche entera",
+          "cantidad": "6",
+          "unidad": "un",
+          "precio_unitario": "4500",
+          "total": "27000"
+        },
+        {
+          "descripcion": "ARROZ",
+          "producto_normalizado": "arroz",
+          "cantidad": "2",
+          "unidad": "un",
+          "precio_unitario": "3950",
+          "total": "7900"
+        },
+        {
+          "descripcion": "HUEVOS",
+          "producto_normalizado": "huevos",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "17900",
+          "total": "17900"
+        },
+        {
+          "descripcion": "CAFE",
+          "producto_normalizado": "cafe",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "22500",
+          "total": "22500"
+        },
+        {
+          "descripcion": "PAN TAJADO",
+          "producto_normalizado": "pan tajado",
+          "cantidad": "2",
+          "unidad": "un",
+          "precio_unitario": "5200",
+          "total": "10400"
+        },
+        {
+          "descripcion": "ACEITE",
+          "producto_normalizado": "aceite",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "13500",
+          "total": "13500"
+        }
+      ],
+      "notas": null,
+      "archivo": null,
+      "origen": "demo"
+    },
+    {
+      "id": "840c5a265414",
+      "creado": "2026-11-28T21:41:18.788446Z",
+      "actualizado": "2026-11-28T21:41:18.788446Z",
+      "emisor": "Supermercado Laureles",
+      "identificacion_emisor": null,
+      "fecha": "2026-09-25",
+      "vencimiento": null,
+      "moneda": "COLt",
+      "moneda_original": "COP",
+      "total": "95800.00",
+      "referencia_pago": null,
+      "categoria": "supermercado",
+      "es_cuenta_por_pagar": false,
+      "items": [
+        {
+          "descripcion": "LECHE ENTERA",
+          "producto_normalizado": "leche entera",
+          "cantidad": "6",
+          "unidad": "un",
+          "precio_unitario": "4350",
+          "total": "26100"
+        },
+        {
+          "descripcion": "ARROZ",
+          "producto_normalizado": "arroz",
+          "cantidad": "2",
+          "unidad": "un",
+          "precio_unitario": "3800",
+          "total": "7600"
+        },
+        {
+          "descripcion": "HUEVOS",
+          "producto_normalizado": "huevos",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "17200",
+          "total": "17200"
+        },
+        {
+          "descripcion": "CAFE",
+          "producto_normalizado": "cafe",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "21000",
+          "total": "21000"
+        },
+        {
+          "descripcion": "PAN TAJADO",
+          "producto_normalizado": "pan tajado",
+          "cantidad": "2",
+          "unidad": "un",
+          "precio_unitario": "5200",
+          "total": "10400"
+        },
+        {
+          "descripcion": "ACEITE",
+          "producto_normalizado": "aceite",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "13500",
+          "total": "13500"
+        }
+      ],
+      "notas": null,
+      "archivo": null,
+      "origen": "demo"
+    },
+    {
+      "id": "e549239245aa",
+      "creado": "2026-11-28T21:41:18.777163Z",
+      "actualizado": "2026-11-28T21:41:18.777163Z",
+      "emisor": "Supermercado Laureles",
+      "identificacion_emisor": null,
+      "fecha": "2026-08-25",
+      "vencimiento": null,
+      "moneda": "COLt",
+      "moneda_original": "COP",
+      "total": "93200.00",
+      "referencia_pago": null,
+      "categoria": "supermercado",
+      "es_cuenta_por_pagar": false,
+      "items": [
+        {
+          "descripcion": "LECHE ENTERA",
+          "producto_normalizado": "leche entera",
+          "cantidad": "6",
+          "unidad": "un",
+          "precio_unitario": "4200",
+          "total": "25200"
+        },
+        {
+          "descripcion": "ARROZ",
+          "producto_normalizado": "arroz",
+          "cantidad": "2",
+          "unidad": "un",
+          "precio_unitario": "3800",
+          "total": "7600"
+        },
+        {
+          "descripcion": "HUEVOS",
+          "producto_normalizado": "huevos",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "16500",
+          "total": "16500"
+        },
+        {
+          "descripcion": "CAFE",
+          "producto_normalizado": "cafe",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "21000",
+          "total": "21000"
+        },
+        {
+          "descripcion": "PAN TAJADO",
+          "producto_normalizado": "pan tajado",
+          "cantidad": "2",
+          "unidad": "un",
+          "precio_unitario": "5000",
+          "total": "10000"
+        },
+        {
+          "descripcion": "ACEITE",
+          "producto_normalizado": "aceite",
+          "cantidad": "1",
+          "unidad": "un",
+          "precio_unitario": "12900",
+          "total": "12900"
+        }
+      ],
+      "notas": null,
+      "archivo": null,
+      "origen": "demo"
+    }
+  ],
+  "/economia/disponibilidad": {
+    "moneda_base": "COLt",
+    "dias": 30,
+    "total": "6897500.00",
+    "comprometido": {
+      "obligaciones": "1433650.00",
+      "colchon": "300000.00",
+      "metas": "316000.00"
+    },
+    "libre": "4847850.00",
+    "faltante": "0.00",
+    "desglose": [
+      {
+        "concepto": "Plan de celular",
+        "tipo": "obligacion",
+        "fecha": "2026-11-30",
+        "vencida": false,
+        "monto": "45000.00",
+        "moneda": "COLt",
+        "monto_base": "45000.00"
+      },
+      {
+        "concepto": "Arriendo",
+        "tipo": "obligacion",
+        "fecha": "2026-12-05",
+        "vencida": false,
+        "monto": "1200000.00",
+        "moneda": "COLt",
+        "monto_base": "1200000.00"
+      },
+      {
+        "concepto": "Adobe Creative Cloud",
+        "tipo": "obligacion",
+        "fecha": "2026-12-08",
+        "vencida": false,
+        "monto": "25.000000",
+        "moneda": "USDT",
+        "monto_base": "98750.00"
+      },
+      {
+        "concepto": "Internet",
+        "tipo": "obligacion",
+        "fecha": "2026-12-10",
+        "vencida": false,
+        "monto": "89900.00",
+        "moneda": "COLt",
+        "monto_base": "89900.00"
+      },
+      {
+        "concepto": "Colch\u00f3n m\u00ednimo",
+        "tipo": "colchon",
+        "monto_base": "300000.00"
+      },
+      {
+        "concepto": "Aporte a \u00abViaje a Brasil\u00bb",
+        "tipo": "meta",
+        "meta_id": "7a4a1c6a1435",
+        "monto_base": "316000.00"
+      }
+    ],
+    "sin_tasa": [],
+    "explicacion": "De tus 6.897.500 COLt, 1.433.650 ya est\u00e1n comprometidos en 4 pagos de los pr\u00f3ximos 30 d\u00edas, 300.000 son tu colch\u00f3n y 316.000 van a tus metas. Lo realmente libre son 4.847.850 COLt."
+  },
+  "POST /operaciones": {
+    "id": "77bdfe1a855e",
+    "tipo": "transferencia",
+    "estado": "esperando_tu_ok",
+    "solicitud": {
+      "tipo": "transferencia",
+      "destino": "ana.demo",
+      "tipo_destino": "BELOTAG",
+      "moneda": "USDT",
+      "monto": "1",
+      "moneda_monto": null,
+      "motivo": "Prueba de contrato",
+      "agente": null,
+      "referencia": null
+    },
+    "agente": null,
+    "referencia": null,
+    "creada": "2026-11-28T21:41:40.180725Z",
+    "historial": [
+      {
+        "momento": "2026-11-28T21:41:40.180816Z",
+        "estado": "esperando_tu_ok",
+        "nota": "Cotizada. Espera tu OK."
+      }
+    ],
+    "belo": null,
+    "cotizacion": {
+      "id_belo": "5948e8f9-24ce-4fd2-a61e-69b285f8cbcd",
+      "sale": [
+        {
+          "moneda": "USDT",
+          "monto": "1.000000"
+        }
+      ],
+      "entra": {
+        "moneda": "USDT",
+        "monto": "1.000000",
+        "destino": "ana.demo",
+        "via": "BELOTAG"
+      },
+      "precio": null,
+      "precio_texto": null,
+      "comision": "0",
+      "vence": "2026-11-28T21:42:10.180764Z",
+      "obtenida": "2026-11-28T21:41:40.180783Z"
+    },
+    "reglas": [
+      {
+        "regla": "tope_por_operacion",
+        "ok": true,
+        "detalle": "Saldr\u00edan 1 USDT; tu tope por operaci\u00f3n es 300 USDT."
+      }
+    ],
+    "explicacion": "Enviar 1 USDT a ana.demo por belotag, sin comisi\u00f3n. Sale de tu saldo: 1 USDT. Motivo: Prueba de contrato. Cumple tu pacto.",
+    "actualizada": "2026-11-28T21:41:40.180819Z"
+  },
+  "POST /agente/simular": {
+    "accion": {
+      "tipo": "gasto",
+      "monto": "700000",
+      "moneda": "COLt",
+      "destino": null,
+      "obligacion_id": null,
+      "meta_id": null,
+      "fecha": null,
+      "nombre": "Compra de prueba"
+    },
+    "permitido_por_pacto": true,
+    "reglas": [],
+    "antes": {
+      "libre_30_dias": "4847850.00",
+      "proyeccion": {
+        "saldo_inicial": "6897500.00",
+        "saldo_final": "11531464.92",
+        "saldo_minimo": {
+          "fecha": "2026-12-10",
+          "saldo": "5484720.42"
+        },
+        "entradas": "6000000.00",
+        "salidas": "1433650.00",
+        "rendimiento": "67614.92",
+        "dias_bajo_colchon": 0,
+        "dias_en_negativo": 0
+      }
+    },
+    "despues": {
+      "libre_30_dias": "4147850.00",
+      "proyeccion": {
+        "saldo_inicial": "6897500.00",
+        "saldo_final": "10825693.63",
+        "saldo_minimo": {
+          "fecha": "2026-12-10",
+          "saldo": "4782417.59"
+        },
+        "entradas": "6000000.00",
+        "salidas": "2133650.00",
+        "rendimiento": "61843.63",
+        "dias_bajo_colchon": 0,
+        "dias_en_negativo": 0
+      }
+    },
+    "meta_despues": null,
+    "riesgos": [],
+    "explicacion": "Tu pacto lo permite. Lo libre a 30 d\u00edas pasar\u00eda de 4.847.850 a 4.147.850 COLt. En 30 d\u00edas terminar\u00edas con 10.825.694 COLt (hoy proyectado: 11.531.465).",
+    "moneda_base": "COLt"
+  },
+  "POST /captura/texto": {
+    "interpretacion": {
+      "resumen": "1 hechos detectados con reglas simples (sin IA).",
+      "hechos": [
+        {
+          "tipo": "obligacion_nueva",
+          "descripcion": "Debo pagar 120000 COP de internet el 10/12/2026",
+          "nombre": "Internet",
+          "monto": "120000.00",
+          "moneda": "COLt",
+          "fecha": "2026-12-10",
+          "recurrencia": null,
+          "referencia": null,
+          "confianza": "baja"
+        }
+      ]
+    },
+    "fuente": "reglas",
+    "aplicados": [],
+    "pendientes_de_confirmar": [],
+    "aplicado": false
+  }
+}

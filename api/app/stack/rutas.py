@@ -105,6 +105,8 @@ async def importar(datos: Importar):
     """Sirve para reenviar a mano un recibo que no llegó por Gmail, o para probar el radar sin cuenta de correo."""
     crudo = datos.eml.encode("utf-8", "surrogateescape")
     doc = await _radar().procesar(crudo, "manual-" + hashlib.sha256(crudo).hexdigest()[:20])
+    if "clase" in doc or doc.get("estado") == "propio":  # el buzón lo mandó a la natillera, o es un correo de Pulso
+        return {k: doc.get(k) for k in ("gmail_id", "clase", "senal", "acciones", "estado")}
     if doc["estado"] == "procesado":
         asyncio.create_task(e.agente.evaluar())
     return _radar().vista_correo(doc, completo=True)

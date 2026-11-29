@@ -1,0 +1,17 @@
+{
+  "passed": 11,
+  "checks": [
+    "Home loads without external assets",
+    "Suspicious operation cannot bypass consent or security review; rejection works",
+    "Group contribution waits for two approvals and updates once",
+    "Another member sees the shared total but not private operations",
+    "Transfer debits and credits the correct accounts; exchange updates only after consent",
+    "Creating a group, inviting and accepting across personas works",
+    "Scenario and reviewed event incorporation work without sending money",
+    "Receipt upload shows synthetic extraction disclaimer",
+    "Agent pause/resume changes the policy",
+    "12 routes have no horizontal overflow at 320, 390, 768 and 1440 px",
+    "No browser JavaScript errors"
+  ],
+  "errors": []
+}

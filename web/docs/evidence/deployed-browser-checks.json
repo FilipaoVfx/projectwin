@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "Browser UI loads through the actual local server proxy; credential stays server-side",
+    "Authenticated long-poll event refreshes the displayed balance without manual reload",
+    "Connection screen shows authenticated access, private server key and feed status",
+    "A blurred dirty form is preserved while events continue arriving",
+    "Proposal still requires explicit consent and separate simulator confirmation; valid external link is shown",
+    "Eight screens fit desktop and mobile without horizontal overflow",
+    "No JavaScript page errors during the browser run"
+  ],
+  "count": 7,
+  "remote_verified": false,
+  "network": "browser fetch bridge to real local HTTP; native browser network is blocked"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "belo-life-frontend",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Frontend conectado a Pulso desplegado, con proxy privado y eventos por long polling.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "configure": "node scripts/configure.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

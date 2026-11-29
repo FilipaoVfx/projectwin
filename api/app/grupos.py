@@ -168,7 +168,8 @@ def _sincronizar(g: dict) -> dict:
 async def _verificar_aportes(g: dict) -> dict:
     """Si soy el custodio, busco en Belo las entradas de los integrantes que respaldan sus aportes."""
     pendientes = [a for a in g["aportes"] if a["estado"] == "por_verificar"]
-    if not pendientes or not _yo_custodio(g):
+    if not pendientes or not _yo_custodio(g) or not ajustes().mcp_lectura_funciones_propias:
+        # El ahorro grupal no existe en la app oficial de Belo: no lee el MCP (los confirma el administrador).
         return g
     try:
         crudo = await e.belo.llamar("belo_list_transactions", {"limit": 50})

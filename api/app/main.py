@@ -31,6 +31,7 @@ from .operaciones import Almacen, Conflicto, Flujo, NoEncontrada
 from .pacto import Pacto
 from .simulado import BeloSimulado
 from .stack import rutas as rutas_stack
+from .natillera import rutas as rutas_natillera
 from .tasas import Tasas
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -51,6 +52,9 @@ async def vida(_: FastAPI):
     e.ia = IA(a.ia_proveedor, a.ia_modelo, a.ia_esfuerzo, a.ia_timeout_s)
     e.flujo = Flujo(e.belo, Almacen(a.dir_datos / "pulso.db"), e.pacto, e.bus, a.max_desvio_precio, pausa_vigilancia_s=1 if a.modo == "simulado" else 3)
     e.flujo.oyentes.append(al_cambiar_operacion)
+    from .natillera import servicio as natillera_servicio
+
+    e.flujo.oyentes.append(natillera_servicio.al_cambiar_operacion)
     e.flujo.al_cotizar = e.tasas.observar
     e.gemelo = Gemelo(e.docs, e.belo, e.tasas)
     e.agente = Agente(e.docs, e.gemelo, e.flujo, e.pacto, e.ia)
@@ -65,7 +69,12 @@ async def vida(_: FastAPI):
     e.radar = Radar()
     if a.radar_activo:
         e.radar.iniciar()
+    from .natillera.ciclo import Programador
+
+    programador = Programador()
+    programador.iniciar()
     yield
+    await programador.detener()
     await e.radar.detener()
     e.vigia.detener()
     e.flujo.detener()
@@ -118,6 +127,7 @@ Protegido = Depends(con_clave)
 for modulo in (modulo_agente, modulo_economia, modulo_captura, modulo_grupos):
     app.include_router(modulo.router, dependencies=[Protegido])
 app.include_router(rutas_stack.router, dependencies=[Protegido])
+app.include_router(rutas_natillera.router, dependencies=[Protegido])
 
 
 # ---------- errores con mensajes para la persona ----------
@@ -498,6 +508,11 @@ class Deposito(BaseModel):
 async def simular_deposito(dep: Deposito):
     tx = _solo_simulado().depositar(dep.moneda, dep.monto, dep.de)
     await e.vigia.ciclo()
+    from .natillera import servicio as natillera_servicio
+
+    for g in natillera_servicio.natilleras():
+        if g["natillera"]["reglas_estado"] == "confirmado":
+            await natillera_servicio.conciliar_belo(g)
     return tx
 
 

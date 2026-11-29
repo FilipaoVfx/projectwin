@@ -1,0 +1,554 @@
+
+> belo-life-frontend@2.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: HTTP adapter sends decimal strings and in-memory authentication headers
+ok 1 - HTTP adapter sends decimal strings and in-memory authentication headers
+  ---
+  duration_ms: 29.109078
+  type: 'test'
+  ...
+# Subtest: real backend cannot receive write requests in this hackathon frontend
+ok 2 - real backend cannot receive write requests in this hackathon frontend
+  ---
+  duration_ms: 1.475042
+  type: 'test'
+  ...
+# Subtest: an unreachable API never silently returns demo money
+ok 3 - an unreachable API never silently returns demo money
+  ---
+  duration_ms: 0.76716
+  type: 'test'
+  ...
+# Subtest: missing feature endpoint returns an actionable unavailable error
+ok 4 - missing feature endpoint returns an actionable unavailable error
+  ---
+  duration_ms: 1.216742
+  type: 'test'
+  ...
+# Subtest: FastAPI nested errors are surfaced to the user
+ok 5 - FastAPI nested errors are surfaced to the user
+  ---
+  duration_ms: 1.271202
+  type: 'test'
+  ...
+# Subtest: malformed balance responses are not displayed as confirmed balances
+ok 6 - malformed balance responses are not displayed as confirmed balances
+  ---
+  duration_ms: 1.022966
+  type: 'test'
+  ...
+# Subtest: API base rejects executable and credential-bearing URLs
+ok 7 - API base rejects executable and credential-bearing URLs
+  ---
+  duration_ms: 0.328374
+  type: 'test'
+  ...
+# Subtest: a non-JSON server response is an error, not a successful mutation
+ok 8 - a non-JSON server response is an error, not a successful mutation
+  ---
+  duration_ms: 1.05193
+  type: 'test'
+  ...
+# Subtest: changing API origin clears credentials instead of sending them to another server
+ok 9 - changing API origin clears credentials instead of sending them to another server
+  ---
+  duration_ms: 0.884784
+  type: 'test'
+  ...
+# Subtest: an uncertain write locks further mutations but leaves reads available until explicit review
+ok 10 - an uncertain write locks further mutations but leaves reads available until explicit review
+  ---
+  duration_ms: 4.501811
+  type: 'test'
+  ...
+# Subtest: a restarted backend cannot reuse a cached simulated mode to permit real writes
+ok 11 - a restarted backend cannot reuse a cached simulated mode to permit real writes
+  ---
+  duration_ms: 1.23574
+  type: 'test'
+  ...
+# Subtest: standalone preserves JavaScript dollar literals without replacement-token corruption
+ok 12 - standalone preserves JavaScript dollar literals without replacement-token corruption
+  ---
+  duration_ms: 59.848808
+  type: 'test'
+  ...
+# Subtest: obsolete localhost settings do not override the first deployed connection
+ok 13 - obsolete localhost settings do not override the first deployed connection
+  ---
+  duration_ms: 1.053302
+  type: 'test'
+  ...
+# Subtest: saved v3 connection is sanitized and never loads credentials from storage
+ok 14 - saved v3 connection is sanitized and never loads credentials from storage
+  ---
+  duration_ms: 2.019945
+  type: 'test'
+  ...
+# Subtest: standalone local demo still starts in demo mode and persisted proxy is relative
+ok 15 - standalone local demo still starts in demo mode and persisted proxy is relative
+  ---
+  duration_ms: 0.245131
+  type: 'test'
+  ...
+# Subtest: simulator approval links are only offered for the known upstream origin
+ok 16 - simulator approval links are only offered for the known upstream origin
+  ---
+  duration_ms: 0.331348
+  type: 'test'
+  ...
+# Subtest: proxy metadata remains correct when the runtime supplies an absolute proxy address
+ok 17 - proxy metadata remains correct when the runtime supplies an absolute proxy address
+  ---
+  duration_ms: 0.288515
+  type: 'test'
+  ...
+# Subtest: a savings proposal does not increase the group total until explicit approval and confirmation
+ok 18 - a savings proposal does not increase the group total until explicit approval and confirmation
+  ---
+  duration_ms: 9.912391
+  type: 'test'
+  ...
+# Subtest: repeat confirmations never count contributions twice
+ok 19 - repeat confirmations never count contributions twice
+  ---
+  duration_ms: 1.652535
+  type: 'test'
+  ...
+# Subtest: unknown destination requires extra review before approval
+ok 20 - unknown destination requires extra review before approval
+  ---
+  duration_ms: 1.465019
+  type: 'test'
+  ...
+# Subtest: rejecting an operation leaves savings and balance unchanged
+ok 21 - rejecting an operation leaves savings and balance unchanged
+  ---
+  duration_ms: 1.219326
+  type: 'test'
+  ...
+# Subtest: another demo persona cannot approve a private operation
+ok 22 - another demo persona cannot approve a private operation
+  ---
+  duration_ms: 0.83539
+  type: 'test'
+  ...
+# Subtest: pausing after quotation blocks confirmation
+ok 23 - pausing after quotation blocks confirmation
+  ---
+  duration_ms: 1.576042
+  type: 'test'
+  ...
+# Subtest: a duplicate idempotency key returns the same operation
+ok 24 - a duplicate idempotency key returns the same operation
+  ---
+  duration_ms: 0.724958
+  type: 'test'
+  ...
+# Subtest: a completed savings allocation is visible to all members without exposing private accounts
+ok 25 - a completed savings allocation is visible to all members without exposing private accounts
+  ---
+  duration_ms: 0.883852
+  type: 'test'
+  ...
+# Subtest: incorporating an event protects the expense once and marks the source
+ok 26 - incorporating an event protects the expense once and marks the source
+  ---
+  duration_ms: 0.981596
+  type: 'test'
+  ...
+# Subtest: one extracted receipt cannot silently create duplicate life events
+ok 27 - one extracted receipt cannot silently create duplicate life events
+  ---
+  duration_ms: 0.912605
+  type: 'test'
+  ...
+# Subtest: concurrent requests with one idempotency key create only one proposal
+ok 28 - concurrent requests with one idempotency key create only one proposal
+  ---
+  duration_ms: 0.793358
+  type: 'test'
+  ...
+# Subtest: Cloudflare HTML 530 retains tunnel diagnosis and never returns demo data
+ok 29 - Cloudflare HTML 530 retains tunnel diagnosis and never returns demo data
+  ---
+  duration_ms: 24.108902
+  type: 'test'
+  ...
+# Subtest: deployed JSON auth error retains its machine code
+ok 30 - deployed JSON auth error retains its machine code
+  ---
+  duration_ms: 1.041274
+  type: 'test'
+  ...
+# Subtest: long polling does not inherit a shorter normal request timeout
+ok 31 - long polling does not inherit a shorter normal request timeout
+  ---
+  duration_ms: 37.13502
+  type: 'test'
+  ...
+# Subtest: explicitly cancelled read can be distinguished from connection failure
+ok 32 - explicitly cancelled read can be distinguished from connection failure
+  ---
+  duration_ms: 1.090286
+  type: 'test'
+  ...
+# Subtest: authenticated fetch refuses redirects rather than leaking a custom auth header
+ok 33 - authenticated fetch refuses redirects rather than leaking a custom auth header
+  ---
+  duration_ms: 1.104357
+  type: 'test'
+  ...
+# Subtest: malformed events are a protocol error, not an empty successful feed
+ok 34 - malformed events are a protocol error, not an empty successful feed
+  ---
+  duration_ms: 0.863542
+  type: 'test'
+  ...
+# Subtest: settings distinguish public health from authenticated access and require a missing key
+ok 35 - settings distinguish public health from authenticated access and require a missing key
+  ---
+  duration_ms: 1.068364
+  type: 'test'
+  ...
+# Subtest: a server-held credential is shown as configured without exposing it or asking for it again
+ok 36 - a server-held credential is shown as configured without exposing it or asking for it again
+  ---
+  duration_ms: 0.294604
+  type: 'test'
+  ...
+# Subtest: approved proposal offers the actual simulator link without marking it completed
+ok 37 - approved proposal offers the actual simulator link without marking it completed
+  ---
+  duration_ms: 13.164041
+  type: 'test'
+  ...
+# Subtest: an unrelated approval host is not opened by the dialog
+ok 38 - an unrelated approval host is not opened by the dialog
+  ---
+  duration_ms: 0.316897
+  type: 'test'
+  ...
+# Subtest: exact money addition does not accumulate binary float errors
+ok 39 - exact money addition does not accumulate binary float errors
+  ---
+  duration_ms: 3.284678
+  type: 'test'
+  ...
+# Subtest: token precision is retained
+ok 40 - token precision is retained
+  ---
+  duration_ms: 4.051718
+  type: 'test'
+  ...
+# Subtest: negative, nonfinite, exponent and excessive precision are rejected
+ok 41 - negative, nonfinite, exponent and excessive precision are rejected
+  ---
+  duration_ms: 0.632902
+  type: 'test'
+  ...
+# Subtest: every valid movement remains approval-required
+ok 42 - every valid movement remains approval-required
+  ---
+  duration_ms: 0.384567
+  type: 'test'
+  ...
+# Subtest: unknown recipient triggers extra review without clearing an approval
+ok 43 - unknown recipient triggers extra review without clearing an approval
+  ---
+  duration_ms: 0.479396
+  type: 'test'
+  ...
+# Subtest: reserve and paused policy are hard guards
+ok 44 - reserve and paused policy are hard guards
+  ---
+  duration_ms: 0.4547
+  type: 'test'
+  ...
+# Subtest: basket index uses fixed quantities and only comparable items
+ok 45 - basket index uses fixed quantities and only comparable items
+  ---
+  duration_ms: 0.456603
+  type: 'test'
+  ...
+# Subtest: an expected income does not count as spendable cash
+ok 46 - an expected income does not count as spendable cash
+  ---
+  duration_ms: 0.241686
+  type: 'test'
+  ...
+# Subtest: untrusted redirect schemes and credential-bearing links are rejected
+ok 47 - untrusted redirect schemes and credential-bearing links are rejected
+  ---
+  duration_ms: 0.586444
+  type: 'test'
+  ...
+# Subtest: calendar due dates retain their day in Colombia instead of shifting to the previous day
+ok 48 - calendar due dates retain their day in Colombia instead of shifting to the previous day
+  ---
+  duration_ms: 21.600608
+  type: 'test'
+  ...
+# Subtest: one live loop uses the returned cursor and deduplicates replayed events
+ok 49 - one live loop uses the returned cursor and deduplicates replayed events
+  ---
+  duration_ms: 2.08405
+  type: 'test'
+  ...
+# Subtest: starting twice does not create overlapping event requests and stop aborts the pending read
+ok 50 - starting twice does not create overlapping event requests and stop aborts the pending read
+  ---
+  duration_ms: 5.198277
+  type: 'test'
+  ...
+# Subtest: invalid authentication stops the feed instead of retrying endlessly
+ok 51 - invalid authentication stops the feed instead of retrying endlessly
+  ---
+  duration_ms: 0.490433
+  type: 'test'
+  ...
+# Subtest: network failure backs off before a read retry; restarting a cursor can emit new events
+ok 52 - network failure backs off before a read retry; restarting a cursor can emit new events
+  ---
+  duration_ms: 0.652076
+  type: 'test'
+  ...
+# Subtest: book mutation requires explicit confirmation before even preparing a financial request
+ok 53 - book mutation requires explicit confirmation before even preparing a financial request
+  ---
+  duration_ms: 6.359828
+  type: 'test'
+  ...
+# Subtest: personal book confirmation uses decimal increment through PUT, not an invented transfer
+ok 54 - personal book confirmation uses decimal increment through PUT, not an invented transfer
+  ---
+  duration_ms: 12.252488
+  type: 'test'
+  ...
+# Subtest: concurrent goal update forces the person to review again
+ok 55 - concurrent goal update forces the person to review again
+  ---
+  duration_ms: 0.353611
+  type: 'test'
+  ...
+# Subtest: an own-custodian contribution remains an accounting result, never a fabricated bank approval
+ok 56 - an own-custodian contribution remains an accounting result, never a fabricated bank approval
+  ---
+  duration_ms: 0.282406
+  type: 'test'
+  ...
+# Subtest: contribution to another custodian obtains the actual operation by its returned id
+ok 57 - contribution to another custodian obtains the actual operation by its returned id
+  ---
+  duration_ms: 0.275796
+  type: 'test'
+  ...
+# Subtest: a new accounting allocation cannot reuse money already assigned to goals and custody groups
+ok 58 - a new accounting allocation cannot reuse money already assigned to goals and custody groups
+  ---
+  duration_ms: 0.312831
+  type: 'test'
+  ...
+# Subtest: a saving recommendation cannot allocate more of its currency than is actually available
+ok 59 - a saving recommendation cannot allocate more of its currency than is actually available
+  ---
+  duration_ms: 1.216332
+  type: 'test'
+  ...
+# Subtest: backend sub-cent balances after conversion do not invalidate a two-decimal savings recommendation
+ok 60 - backend sub-cent balances after conversion do not invalidate a two-decimal savings recommendation
+  ---
+  duration_ms: 0.363596
+  type: 'test'
+  ...
+# Subtest: backend balances are compared exactly, never rounded up to cover an unfunded cent
+ok 61 - backend balances are compared exactly, never rounded up to cover an unfunded cent
+  ---
+  duration_ms: 0.405527
+  type: 'test'
+  ...
+# Subtest: COP balances with trailing zero precision from Belo can be compared without rounding
+ok 62 - COP balances with trailing zero precision from Belo can be compared without rounding
+  ---
+  duration_ms: 0.939674
+  type: 'test'
+  ...
+# Subtest: API permissions expose supported per-currency limits, never fictitious daily limits
+ok 63 - API permissions expose supported per-currency limits, never fictitious daily limits
+  ---
+  duration_ms: 1.179477
+  type: 'test'
+  ...
+# Subtest: API group contribution shows the group currency, not hard-coded pesos
+ok 64 - API group contribution shows the group currency, not hard-coded pesos
+  ---
+  duration_ms: 0.885124
+  type: 'test'
+  ...
+# Subtest: API receipt form discloses persistence and requires consent before calling backend
+ok 65 - API receipt form discloses persistence and requires consent before calling backend
+  ---
+  duration_ms: 0.369815
+  type: 'test'
+  ...
+# Subtest: API savings confirmation requires explicit permission
+ok 66 - API savings confirmation requires explicit permission
+  ---
+  duration_ms: 11.577754
+  type: 'test'
+  ...
+# Subtest: API inflation presents reported index and does not fabricate fixed-basket costs
+ok 67 - API inflation presents reported index and does not fabricate fixed-basket costs
+  ---
+  duration_ms: 0.426058
+  type: 'test'
+  ...
+# Subtest: an autonomous backend is warned about, never presented as safely supervised
+ok 68 - an autonomous backend is warned about, never presented as safely supervised
+  ---
+  duration_ms: 0.272411
+  type: 'test'
+  ...
+# Subtest: Pulso profile uses /perfil rather than a nonexistent account endpoint
+ok 69 - Pulso profile uses /perfil rather than a nonexistent account endpoint
+  ---
+  duration_ms: 27.742755
+  type: 'test'
+  ...
+# Subtest: economic view uses consolidated total and server commitments, not the COP wallet only
+ok 70 - economic view uses consolidated total and server commitments, not the COP wallet only
+  ---
+  duration_ms: 1.985615
+  type: 'test'
+  ...
+# Subtest: personal goals preserve USDT and expose target/date for existing cards
+ok 71 - personal goals preserve USDT and expose target/date for existing cards
+  ---
+  duration_ms: 1.743118
+  type: 'test'
+  ...
+# Subtest: group total comes from custody book, pending member is not an active account
+ok 72 - group total comes from custody book, pending member is not an active account
+  ---
+  duration_ms: 1.764039
+  type: 'test'
+  ...
+# Subtest: basket normalizes observed unit prices without inventing base quantities
+ok 73 - basket normalizes observed unit prices without inventing base quantities
+  ---
+  duration_ms: 1.882202
+  type: 'test'
+  ...
+# Subtest: inflation retains server index, observation period and coverage
+ok 74 - inflation retains server index, observation period and coverage
+  ---
+  duration_ms: 1.295098
+  type: 'test'
+  ...
+# Subtest: new group sends nested goal and custody fields accepted by backend
+ok 75 - new group sends nested goal and custody fields accepted by backend
+  ---
+  duration_ms: 2.930026
+  type: 'test'
+  ...
+# Subtest: new personal goal uses monto_objetivo and fecha_objetivo
+ok 76 - new personal goal uses monto_objetivo and fecha_objetivo
+  ---
+  duration_ms: 2.23399
+  type: 'test'
+  ...
+# Subtest: obligations map date to vence and preserve monetary currency
+ok 77 - obligations map date to vence and preserve monetary currency
+  ---
+  duration_ms: 1.217303
+  type: 'test'
+  ...
+# Subtest: text interpretation explicitly disables server-side automatic application
+ok 78 - text interpretation explicitly disables server-side automatic application
+  ---
+  duration_ms: 1.616111
+  type: 'test'
+  ...
+# Subtest: scenario uses /agente/simular and maps independently computed results
+ok 79 - scenario uses /agente/simular and maps independently computed results
+  ---
+  duration_ms: 0.82786
+  type: 'test'
+  ...
+# Subtest: autonomous configuration cannot be enabled by this frontend
+ok 80 - autonomous configuration cannot be enabled by this frontend
+  ---
+  duration_ms: 0.921858
+  type: 'test'
+  ...
+# Subtest: API mode rejects nonexistent personal contribution route before any write
+ok 81 - API mode rejects nonexistent personal contribution route before any write
+  ---
+  duration_ms: 0.804345
+  type: 'test'
+  ...
+# Subtest: ISO currencies in unapplied AI facts never silently become Colombian pesos
+ok 82 - ISO currencies in unapplied AI facts never silently become Colombian pesos
+  ---
+  duration_ms: 0.457174
+  type: 'test'
+  ...
+# Subtest: persisted event-origin notes prevent offering the same obligation again after reload
+ok 83 - persisted event-origin notes prevent offering the same obligation again after reload
+  ---
+  duration_ms: 0.325429
+  type: 'test'
+  ...
+# Subtest: private .env.local is loaded on the server and separated from public configuration
+ok 84 - private .env.local is loaded on the server and separated from public configuration
+  ---
+  duration_ms: 12.421927
+  type: 'test'
+  ...
+# Subtest: private credential is attached server-side and is absent from runtime configuration
+ok 85 - private credential is attached server-side and is absent from runtime configuration
+  ---
+  duration_ms: 32.467274
+  type: 'test'
+  ...
+# Subtest: proxy refuses cross-origin callers and unrecognized upstream paths
+ok 86 - proxy refuses cross-origin callers and unrecognized upstream paths
+  ---
+  duration_ms: 9.288702
+  type: 'test'
+  ...
+# Subtest: proxy rejects real-mode writes and does not send the mutation
+ok 87 - proxy rejects real-mode writes and does not send the mutation
+  ---
+  duration_ms: 7.253815
+  type: 'test'
+  ...
+# Subtest: multipart uploads keep the boundary and are forwarded once, after simulated health check
+ok 88 - multipart uploads keep the boundary and are forwarded once, after simulated health check
+  ---
+  duration_ms: 6.241704
+  type: 'test'
+  ...
+# Subtest: proxy never follows an upstream redirect containing credentials
+ok 89 - proxy never follows an upstream redirect containing credentials
+  ---
+  duration_ms: 3.869229
+  type: 'test'
+  ...
+# Subtest: HTTP error codes and non-JSON tunnel errors survive proxy transport
+ok 90 - HTTP error codes and non-JSON tunnel errors survive proxy transport
+  ---
+  duration_ms: 7.494735
+  type: 'test'
+  ...
+1..90
+# tests 90
+# suites 0
+# pass 90
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 486.206722

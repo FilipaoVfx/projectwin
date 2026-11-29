@@ -1,0 +1,14 @@
+[Unit]
+Description=Belo Life: interfaz publicada (simulado, :5181)
+After=network-online.target pulso-api-simulado.service
+Wants=pulso-api-simulado.service
+
+[Service]
+WorkingDirectory=/root/hackaton30xBelo/web
+EnvironmentFile=/root/hackaton30xBelo/web/.env.simulado
+ExecStart=/usr/bin/node scripts/serve.mjs --dist
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Belo Life: túnel Cloudflare público hacia la interfaz (real, :5180)
+After=network-online.target belo-web-real.service
+Wants=belo-web-real.service
+
+[Service]
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:5180
+ExecStartPost=/root/hackaton30xBelo/web/ops/belo-web-url.sh real
+TimeoutStartSec=180
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

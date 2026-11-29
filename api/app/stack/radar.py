@@ -148,6 +148,9 @@ def abrir_correo(crudo: bytes) -> dict:
         "remitente": str(m["From"] or "")[:300],
         "fecha_correo": enviado,
         "demo_id": str(m["X-Pulso-Demo-Id"] or "") or None,
+        "reply_to": str(m["Reply-To"] or "")[:300] or None,
+        "para": str(m["To"] or "")[:300],
+        "salida": bool(m["X-Pulso-Salida"]),  # lo que Pulso mismo escribe (resúmenes, mensajes privados, votaciones)
         "texto": texto[:MAX_TEXTO],
         "html": html[:MAX_HTML] or None,
     }
@@ -466,7 +469,7 @@ class Radar:
             self._anotar(ultima_consulta=ahora_iso())
             try:
                 self._gmail = self._gmail or gmail.Gmail()
-                vistos = {d["gmail_id"] for d in e.docs.listar("stack_correos")}
+                vistos = {d["gmail_id"] for col in ("stack_correos", "natillera_correos", "buzon_ignorados") for d in e.docs.listar(col)}
                 ids = await asyncio.to_thread(self._listar, vistos)
             except gmail.ErrorGmail as err:
                 self._anotar(error=str(err))
@@ -518,9 +521,16 @@ class Radar:
 
     async def procesar(self, crudo: bytes, gmail_id: str) -> dict:
         """Guarda el correo, lo interpreta y actualiza la suscripción. Idempotente por `gmail_id`."""
-        if previo := e.docs.buscar("stack_correos", gmail_id):
+        if previo := e.docs.buscar("stack_correos", gmail_id) or e.docs.buscar("natillera_correos", gmail_id) or e.docs.buscar("buzon_ignorados", gmail_id):
             return previo
         c = abrir_correo(crudo)
+        # Buzón general: lo propio se ignora, lo de la natillera va a su módulo, el resto es un posible recibo del stack.
+        if c["salida"]:
+            return e.docs.crear("buzon_ignorados", {"gmail_id": gmail_id, "asunto": c["asunto"], "motivo": "escrito por Pulso", "estado": "propio"}, doc_id=gmail_id)
+        from ..natillera import correo as natillera
+
+        if natillera.es_de_natillera(c):
+            return await natillera.procesar(c, gmail_id)
         try:
             lectura, fuente = await self.interpretar(c)
             error = None

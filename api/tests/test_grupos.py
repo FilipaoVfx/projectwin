@@ -34,13 +34,17 @@ def test_aceptar_invitacion(api):
     assert api.post(f"/grupos/{g['id']}/aceptar", json={"token": "demo-sofia"}).status_code == 404
 
 
-def test_aporte_de_otro_se_verifica_con_belo(api):
+def test_aporte_de_otro_no_lee_belo_y_lo_confirma_el_administrador(api):
+    """El ahorro grupal no existe en la app oficial de Belo: no lee el MCP; el aporte lo confirma el administrador."""
     g = grupo_demo(api)
     a = api.post(f"/grupos/{g['id']}/aportes", json={"miembro_id": "cam01", "monto": "50"}).json()["aporte"]
     assert a["estado"] == "por_verificar"
     api.post("/simulado/deposito", json={"moneda": "USDT", "monto": "50", "de": "camilo.demo"})
     aportes = {x["id"]: x for x in api.get(f"/grupos/{g['id']}/aportes").json()}
-    assert aportes[a["id"]]["estado"] == "completado" and aportes[a["id"]]["verificado"] == "belo"
+    assert aportes[a["id"]]["estado"] == "por_verificar"
+    api.post(f"/grupos/{g['id']}/aportes/{a['id']}/confirmar").raise_for_status()
+    aportes = {x["id"]: x for x in api.get(f"/grupos/{g['id']}/aportes").json()}
+    assert aportes[a["id"]]["estado"] == "completado"
 
 
 def test_mi_aporte_con_custodio_ajeno_es_una_operacion_real():

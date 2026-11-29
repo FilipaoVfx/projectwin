@@ -1,0 +1,24 @@
+{
+  "passed": 16,
+  "checks": [
+    "Transfer uses the real quote/approval/signature endpoints and only then changes the simulated balance",
+    "Unknown recipient triggers mandatory extra review; rejection does not move funds",
+    "Currency exchange reads the quoted pair and refreshes both balances after final confirmation",
+    "Own-custodian contribution requires separate consent and registers accounting savings without a bank debit",
+    "Invitation uses the returned token and activates a member without pretending to open a separate bank account",
+    "Another-custodian contribution follows the returned operation id and reconciles the group only after the transfer",
+    "Personal saving updates ahorrado through the supplied PUT endpoint after explicit consent",
+    "Economic scenario uses the backend simulation without changing bank balances",
+    "An event incorporated into an obligation remains linked after a fresh API reload, avoiding a duplicate action",
+    "Text capture previews with aplicar=false; saving requires review of structured fields",
+    "Reviewed manual receipt is saved once with its event and without an automatic payable",
+    "Conversation calls the backend and preserves its conversation id across messages",
+    "Agent analysis creates recommendations without silently approving them in proponer mode",
+    "An agent saving recommendation is only recorded after explicit consent and an available-currency preflight",
+    "Supported server permissions save correctly and the agent pause/resume changes backend state",
+    "No JavaScript exceptions or failed HTTP calls in the tested interaction flows"
+  ],
+  "errors": [],
+  "http_errors": [],
+  "transport": "Real HTTP through QA bridge; native CORS and OAuth not covered."
+}

@@ -59,8 +59,21 @@ class Ajustes(BaseSettings):
     # Radar del stack: lee de Gmail los correos de cobro de servicios (ver app/stack y docs/stack.md).
     radar_activo: bool = True  # escucha solo si hay un token de Gmail en <dir_datos>/gmail
     radar_intervalo_s: float = 60
-    radar_consulta: str = 'in:inbox subject:"[pulso demo]"'
+    radar_consulta: str = 'in:inbox (subject:"[pulso demo]" OR subject:"[natillera]" OR subject:"pulso voto" OR subject:"pulso privado")'
     radar_lector: Literal["auto", "ia", "reglas"] = "auto"  # auto: IA y, si no hay, reglas
+
+    # Funciones que NO existen en la app oficial de Belo (natillera, grupos, radar del stack): no leen el MCP. Su única
+    # interacción con Belo es pedir una aprobación (cotizar + confirmar), que llega como notificación a la app oficial.
+    # Con true, además concilian leyendo los movimientos de Belo (no recomendado: evita conflictos con la app oficial).
+    mcp_lectura_funciones_propias: bool = False
+
+    # Natillera (ver app/natillera y docs/natillera.md).
+    natillera_enviar: bool = True  # escribir de verdad por Gmail (si está conectado); si no, queda en la bandeja de salida
+    natillera_usura_ea: str = "0.2834"  # tasa de usura (E.A.) certificada por la Superfinanciera; actualizar cada mes
+    natillera_usura_vigencia: str = "2026-11"
+    natillera_tarjeta_ea: str = "0.2834"  # referencia aproximada de una tarjeta de crédito (al tope de usura), solo informativa
+    natillera_hora_ciclo: str = "02:00"  # ciclo nocturno, hora de Colombia
+    natillera_hora_resumen: str = "07:00"
 
 
 @lru_cache

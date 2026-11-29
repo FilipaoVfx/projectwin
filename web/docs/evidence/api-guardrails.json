@@ -1,0 +1,15 @@
+{
+  "passed": 2,
+  "checks": [
+    "Uncertain write stops further mutations; explicit review unlocks new actions without resending",
+    "Without an IA provider the API returns 503; the UI never invents an extraction or a stored receipt"
+  ],
+  "page_errors": [],
+  "expected_http_errors": [
+    {
+      "path": "/captura/factura",
+      "method": "POST",
+      "status": 503
+    }
+  ]
+}

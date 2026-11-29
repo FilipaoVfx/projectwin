@@ -1,0 +1,646 @@
+{
+  "aviso": "Ejemplos sinteticos de contrato, NO respuestas verificadas del nuevo backend. Los montos de operaciones son cadenas decimales.",
+  "respuestas": {
+    "GET /salud": {
+      "ok": true,
+      "modo": "simulado",
+      "conectado": true,
+      "origen": "demo_local"
+    },
+    "GET /cuenta/perfil": {
+      "id": "laura",
+      "nombre": "Laura",
+      "belotag": "laura.demo",
+      "iniciales": "L",
+      "email": "laura@ejemplo.test"
+    },
+    "GET /cuenta/saldos": [
+      {
+        "moneda": "COLt",
+        "nombre": "Pesos colombianos",
+        "disponible": "6250000",
+        "rendimiento_anual": "0.10"
+      },
+      {
+        "moneda": "USDT",
+        "nombre": "Tether USD",
+        "disponible": "380.500000",
+        "rendimiento_anual": "0.05"
+      },
+      {
+        "moneda": "USDC",
+        "nombre": "USD Coin",
+        "disponible": "125.000000",
+        "rendimiento_anual": "0.04"
+      },
+      {
+        "moneda": "BRAt",
+        "nombre": "Reales brasileños",
+        "disponible": "0.00",
+        "rendimiento_anual": "0"
+      }
+    ],
+    "GET /cuenta/movimientos": {
+      "movimientos": [
+        {
+          "id": "m1-laura",
+          "tipo": "deposit",
+          "estado": "success",
+          "monto": "2500000",
+          "moneda": "COLt",
+          "contraparte": "Estudio Norte · cobro de proyecto",
+          "creado": "2026-11-27T20:29:47.711Z"
+        },
+        {
+          "id": "m2-laura",
+          "tipo": "transfer",
+          "estado": "success",
+          "monto": "85000",
+          "moneda": "COLt",
+          "contraparte": "Mercado de la semana",
+          "creado": "2026-11-26T20:29:47.711Z"
+        },
+        {
+          "id": "m3-laura",
+          "tipo": "deposit",
+          "estado": "success",
+          "monto": "125.00",
+          "moneda": "USDT",
+          "contraparte": "Cliente internacional",
+          "creado": "2026-11-25T20:29:47.711Z"
+        }
+      ],
+      "paginacion": {
+        "total": 3
+      }
+    },
+    "GET /cuenta/contactos": [
+      {
+        "id": "ana",
+        "name": "Ana",
+        "belotag": "ana.demo"
+      },
+      {
+        "id": "daniel",
+        "name": "Daniel",
+        "belotag": "daniel.demo"
+      },
+      {
+        "id": "sofia",
+        "name": "Sofía",
+        "belotag": "sofia.demo"
+      }
+    ],
+    "GET /operaciones": [
+      {
+        "id": "op_93f21779-fbf7-4d5c-8ee5-2be4040b6f96",
+        "usuario_id": "laura",
+        "tipo": "transferencia",
+        "estado": "esperando_tu_ok",
+        "agente": "belo-life",
+        "creado": "2026-11-28T20:29:47.715Z",
+        "solicitud": {
+          "tipo": "transferencia",
+          "destino": "cuenta.nueva.demo",
+          "tipo_destino": "BELOTAG",
+          "moneda": "COLt",
+          "monto": "320000",
+          "motivo": "Solicitud de ejemplo a un destinatario no habitual.",
+          "agente": "belo-life"
+        },
+        "cotizacion": {
+          "sale": [
+            {
+              "moneda": "COLt",
+              "monto": "320000"
+            }
+          ],
+          "entra": {
+            "moneda": "COLt",
+            "monto": "320000",
+            "destino": "cuenta.nueva.demo"
+          },
+          "comision": "0",
+          "precio_texto": null,
+          "vence": "2026-11-28T20:34:47.715Z"
+        },
+        "reglas": [
+          {
+            "regla": "limites_y_reserva",
+            "ok": true,
+            "detalle": "Dentro de los límites y de tu capacidad disponible."
+          },
+          {
+            "regla": "aprobacion",
+            "ok": true,
+            "detalle": "Siempre necesita tu autorización explícita."
+          }
+        ],
+        "explicacion": "Solicitud de ejemplo a un destinatario no habitual.",
+        "riesgo": {
+          "nivel": "alto",
+          "motivos": [
+            "Beneficiario no habitual. Verifica su identidad antes de autorizar."
+          ],
+          "revisado": false
+        },
+        "belo": null,
+        "historial": [
+          {
+            "momento": "2026-11-28T20:29:47.715Z",
+            "estado": "esperando_tu_ok",
+            "nota": "Propuesta creada. Aún no se han movido ni asignado fondos."
+          }
+        ]
+      },
+      {
+        "id": "op_b202823d-034f-4ca6-9b05-a47e74cc061b",
+        "usuario_id": "laura",
+        "tipo": "aporte",
+        "estado": "esperando_tu_ok",
+        "agente": "belo-life",
+        "creado": "2026-11-28T20:29:47.714Z",
+        "solicitud": {
+          "tipo": "aporte",
+          "grupo_id": "g1",
+          "monto": "150000",
+          "moneda": "COLt",
+          "motivo": "Aportar sin comprometer tu reserva y las obligaciones del mes.",
+          "agente": "belo-life"
+        },
+        "cotizacion": {
+          "sale": [
+            {
+              "moneda": "COLt",
+              "monto": "150000"
+            }
+          ],
+          "entra": {
+            "moneda": "COLt",
+            "monto": "150000",
+            "destino": "Gastos de familia"
+          },
+          "comision": "0",
+          "precio_texto": null,
+          "vence": "2026-11-28T20:34:47.714Z"
+        },
+        "reglas": [
+          {
+            "regla": "limites_y_reserva",
+            "ok": true,
+            "detalle": "Dentro de los límites y de tu capacidad disponible."
+          },
+          {
+            "regla": "aprobacion",
+            "ok": true,
+            "detalle": "Siempre necesita tu autorización explícita."
+          }
+        ],
+        "explicacion": "Aportar sin comprometer tu reserva y las obligaciones del mes.",
+        "riesgo": {
+          "nivel": "bajo",
+          "motivos": [],
+          "revisado": false
+        },
+        "belo": null,
+        "historial": [
+          {
+            "momento": "2026-11-28T20:29:47.714Z",
+            "estado": "esperando_tu_ok",
+            "nota": "Propuesta creada. Aún no se han movido ni asignado fondos."
+          }
+        ]
+      }
+    ],
+    "GET /agente/estado": {
+      "activo": true,
+      "modo": "supervisado",
+      "motor": "demo_determinista",
+      "pendientes": 2
+    },
+    "GET /agente/permisos": {
+      "pausado": false,
+      "permitir_ahorro": true,
+      "permitir_conversion": true,
+      "permitir_transferencia": true,
+      "pedir_siempre": true,
+      "revisar_sospechosos": true,
+      "reserva_minima": "2000000",
+      "limite_operacion": "500000",
+      "limite_diario": "800000",
+      "topes_por_moneda": {
+        "USDT": "100",
+        "USDC": "100",
+        "BRAt": "500"
+      },
+      "destinos_permitidos": [
+        "ana.demo",
+        "daniel.demo",
+        "sofia.demo",
+        "laura.demo",
+        "grupo:g1",
+        "grupo:g2"
+      ]
+    },
+    "GET /agente/auditoria": [
+      {
+        "id": "audit_ebf8e109-bacb-40b3-8f17-455863e25631",
+        "fecha": "2026-11-28T20:29:47.715Z",
+        "accion": "Propuesta creada",
+        "detalle": "Solicitud de ejemplo a un destinatario no habitual.",
+        "operacion_id": "op_93f21779-fbf7-4d5c-8ee5-2be4040b6f96"
+      },
+      {
+        "id": "audit_e34b90b1-4cf8-4048-840d-206d10460246",
+        "fecha": "2026-11-28T20:29:47.715Z",
+        "accion": "Propuesta creada",
+        "detalle": "Aportar sin comprometer tu reserva y las obligaciones del mes.",
+        "operacion_id": "op_b202823d-034f-4ca6-9b05-a47e74cc061b"
+      }
+    ],
+    "GET /economia/resumen": {
+      "moneda": "COLt",
+      "saldo": "6250000",
+      "metas": "1650000.00",
+      "obligaciones": "1800000.00",
+      "reserva": "2000000",
+      "libre": "800000.00",
+      "ingresos_esperados": "2500000.00",
+      "simulado": true
+    },
+    "GET /economia/proyeccion": {
+      "moneda": "COLt",
+      "tipo": "escenario_determinista",
+      "puntos": [
+        {
+          "fecha": "2026-11-28T20:29:47.717Z",
+          "saldo": 6250000,
+          "con_ingresos_esperados": 6250000
+        },
+        {
+          "fecha": "2026-12-03T20:29:47.717Z",
+          "saldo": 5650000,
+          "con_ingresos_esperados": 5650000
+        },
+        {
+          "fecha": "2026-12-08T20:29:47.717Z",
+          "saldo": 5050000,
+          "con_ingresos_esperados": 5050000
+        },
+        {
+          "fecha": "2026-12-13T20:29:47.717Z",
+          "saldo": 4450000,
+          "con_ingresos_esperados": 6950000
+        },
+        {
+          "fecha": "2026-12-18T20:29:47.717Z",
+          "saldo": 4450000,
+          "con_ingresos_esperados": 6950000
+        },
+        {
+          "fecha": "2026-12-23T20:29:47.717Z",
+          "saldo": 4450000,
+          "con_ingresos_esperados": 6950000
+        },
+        {
+          "fecha": "2026-12-28T20:29:47.717Z",
+          "saldo": 4450000,
+          "con_ingresos_esperados": 6950000
+        }
+      ]
+    },
+    "GET /economia/eventos": [
+      {
+        "id": "e1-laura",
+        "tipo": "viaje",
+        "titulo": "Viaje a Brasil",
+        "monto": "1200000",
+        "fecha": "2027-01-12T20:29:47.711Z",
+        "fuente": "Escenario sintético",
+        "estado": "planificado"
+      },
+      {
+        "id": "e2-laura",
+        "tipo": "factura",
+        "titulo": "Factura de energía",
+        "monto": "210000",
+        "fecha": "2026-12-03T20:29:47.711Z",
+        "fuente": "Documento de ejemplo",
+        "estado": "por_revisar"
+      }
+    ],
+    "GET /economia/obligaciones": [
+      {
+        "id": "o1-laura",
+        "nombre": "Arriendo",
+        "monto": "1200000",
+        "fecha": "2026-12-01T20:29:47.711Z",
+        "estado": "pendiente",
+        "prioridad": "alta"
+      },
+      {
+        "id": "o2-laura",
+        "nombre": "Alimentación y servicios",
+        "monto": "600000",
+        "fecha": "2026-12-08T20:29:47.711Z",
+        "estado": "pendiente",
+        "prioridad": "alta"
+      }
+    ],
+    "GET /economia/ingresos-esperados": [
+      {
+        "id": "i1-laura",
+        "nombre": "Proyecto freelance",
+        "monto": "2500000",
+        "fecha": "2026-12-12T20:29:47.711Z",
+        "estado": "esperado",
+        "confirmado": false
+      }
+    ],
+    "GET /economia/metas": [
+      {
+        "id": "meta-laura",
+        "nombre": "Mi próximo computador",
+        "meta": "3000000",
+        "ahorrado": "650000",
+        "moneda": "COLt",
+        "fecha": "2027-02-26T20:29:47.711Z",
+        "icono": "laptop"
+      }
+    ],
+    "GET /grupos": [
+      {
+        "id": "g1",
+        "nombre": "Gastos de familia",
+        "descripcion": "Lo cotidiano, entre todos.",
+        "meta": "3000000",
+        "moneda": "COLt",
+        "fecha": "2026-12-28T20:29:47.711Z",
+        "icono": "home",
+        "administrador": "laura",
+        "aportes": [
+          {
+            "id": "aporte_81e5f921-b65b-45b8-9687-8cdfc23a90f8",
+            "usuario_id": "laura",
+            "grupo_id": "g1",
+            "nombre": "Laura",
+            "monto": "650000",
+            "moneda": "COLt",
+            "estado": "confirmado",
+            "fecha": "2026-11-26T20:29:47.713Z"
+          },
+          {
+            "id": "aporte_06c7fb84-4b84-485c-90f3-ed97c15c7b54",
+            "usuario_id": "ana",
+            "grupo_id": "g1",
+            "nombre": "Ana",
+            "monto": "500000",
+            "moneda": "COLt",
+            "estado": "confirmado",
+            "fecha": "2026-11-26T20:29:47.713Z"
+          },
+          {
+            "id": "aporte_1359065b-e0e6-460c-b0ff-329e6423da99",
+            "usuario_id": "daniel",
+            "grupo_id": "g1",
+            "nombre": "Daniel",
+            "monto": "450000",
+            "moneda": "COLt",
+            "estado": "confirmado",
+            "fecha": "2026-11-26T20:29:47.713Z"
+          },
+          {
+            "id": "aporte_523ce2d8-7954-4000-bca8-69517e5723b9",
+            "usuario_id": "sofia",
+            "grupo_id": "g1",
+            "nombre": "Sofía",
+            "monto": "250000",
+            "moneda": "COLt",
+            "estado": "confirmado",
+            "fecha": "2026-11-26T20:29:47.713Z"
+          }
+        ],
+        "ahorrado": "1850000.00",
+        "tipo_saldo": "asignacion_virtual_demo",
+        "miembros": [
+          {
+            "id": "laura",
+            "nombre": "Laura",
+            "belotag": "laura.demo",
+            "rol": "administrador",
+            "aportado": "650000.00"
+          },
+          {
+            "id": "ana",
+            "nombre": "Ana",
+            "belotag": "ana.demo",
+            "rol": "miembro",
+            "aportado": "500000.00"
+          },
+          {
+            "id": "daniel",
+            "nombre": "Daniel",
+            "belotag": "daniel.demo",
+            "rol": "miembro",
+            "aportado": "450000.00"
+          },
+          {
+            "id": "sofia",
+            "nombre": "Sofía",
+            "belotag": "sofia.demo",
+            "rol": "miembro",
+            "aportado": "250000.00"
+          }
+        ]
+      },
+      {
+        "id": "g2",
+        "nombre": "Nuestro viaje a Brasil",
+        "descripcion": "Un destino, un objetivo compartido.",
+        "meta": "5000000",
+        "moneda": "COLt",
+        "fecha": "2027-01-27T20:29:47.713Z",
+        "icono": "plane",
+        "administrador": "laura",
+        "aportes": [
+          {
+            "id": "aporte_b4414e52-931e-438f-820e-518c4c390db2",
+            "usuario_id": "laura",
+            "grupo_id": "g2",
+            "nombre": "Laura",
+            "monto": "350000",
+            "moneda": "COLt",
+            "estado": "confirmado",
+            "fecha": "2026-11-26T20:29:47.713Z"
+          },
+          {
+            "id": "aporte_c2489717-bcb2-48a2-9f24-77aa0cdfb500",
+            "usuario_id": "ana",
+            "grupo_id": "g2",
+            "nombre": "Ana",
+            "monto": "450000",
+            "moneda": "COLt",
+            "estado": "confirmado",
+            "fecha": "2026-11-26T20:29:47.713Z"
+          },
+          {
+            "id": "aporte_a9063c77-c8f0-4c21-bcf1-61257bd9a51d",
+            "usuario_id": "daniel",
+            "grupo_id": "g2",
+            "nombre": "Daniel",
+            "monto": "400000",
+            "moneda": "COLt",
+            "estado": "confirmado",
+            "fecha": "2026-11-26T20:29:47.714Z"
+          }
+        ],
+        "ahorrado": "1200000.00",
+        "tipo_saldo": "asignacion_virtual_demo",
+        "miembros": [
+          {
+            "id": "laura",
+            "nombre": "Laura",
+            "belotag": "laura.demo",
+            "rol": "administrador",
+            "aportado": "350000.00"
+          },
+          {
+            "id": "ana",
+            "nombre": "Ana",
+            "belotag": "ana.demo",
+            "rol": "miembro",
+            "aportado": "450000.00"
+          },
+          {
+            "id": "daniel",
+            "nombre": "Daniel",
+            "belotag": "daniel.demo",
+            "rol": "miembro",
+            "aportado": "400000.00"
+          }
+        ]
+      }
+    ],
+    "GET /grupos/invitaciones": [],
+    "GET /consumo/cesta": [
+      {
+        "nombre": "Arroz",
+        "unidad": "kg",
+        "q": 10,
+        "p0": 4000,
+        "pt": 4500
+      },
+      {
+        "nombre": "Leche",
+        "unidad": "litro",
+        "q": 12,
+        "p0": 4200,
+        "pt": 4600
+      },
+      {
+        "nombre": "Huevos",
+        "unidad": "unidad",
+        "q": 30,
+        "p0": 550,
+        "pt": 650
+      },
+      {
+        "nombre": "Carne",
+        "unidad": "kg",
+        "q": 5,
+        "p0": 28000,
+        "pt": 31000
+      },
+      {
+        "nombre": "Aceite",
+        "unidad": "litro",
+        "q": 3,
+        "p0": 9000,
+        "pt": 9800
+      }
+    ],
+    "GET /consumo/inflacion": {
+      "base": 273900,
+      "current": 304100,
+      "change": 11.025921869295363,
+      "products": 5,
+      "metodo": "Laspeyres",
+      "periodo": "Dos compras de ejemplo",
+      "cobertura": "5 productos comparables; no representa tu costo de vida completo.",
+      "simulado": true
+    },
+    "GET /consumo/facturas": [],
+    "POST /agente/conversar": {
+      "respuesta": "Tu saldo COP es 6250000. Al descontar obligaciones, reservas y ahorro asignado, quedan 800000.00 COP en este escenario. Los ingresos esperados NO cuentan como dinero recibido.",
+      "operaciones": [],
+      "motor": "demo_determinista"
+    },
+    "POST /economia/escenarios": {
+      "libreAntes": 800000,
+      "libreDespues": 100000,
+      "deficit": 0,
+      "metaAjustada": 1650000,
+      "viable": true,
+      "compra": 700000,
+      "tipo": "escenario_hipotetico",
+      "moneda": "COLt"
+    },
+    "POST /grupos/g1/optimizar": {
+      "privacidad": "Cada integrante decide su aporte; no se consultan sus saldos privados.",
+      "mi_aporte_sugerido": "150000.00",
+      "moneda": "COLt"
+    },
+    "POST /captura/texto": {
+      "id": "captura_69ccbd81-ed90-4287-ac3a-83bc48dec353",
+      "tipo": "evento",
+      "requiere_revision": true,
+      "titulo": "Factura por 210000 pesos",
+      "monto": "0",
+      "fecha": "2026-12-03T20:29:47.718Z",
+      "fuente": "Texto capturado",
+      "advertencia": "Ejemplo local: completa monto y fecha antes de guardarlo. No genera autorizaciones."
+    },
+    "POST /captura/factura": {
+      "id": "recibo_c5360019-9dea-417a-965b-9d7fe1447311",
+      "establecimiento": "Mercado de ejemplo",
+      "fecha": "2026-11-28T20:29:47.718Z",
+      "total": "304100",
+      "moneda": "COLt",
+      "productos": [
+        {
+          "nombre": "Arroz",
+          "cantidad": 10,
+          "precio_unitario": 4500,
+          "unidad": "kg"
+        },
+        {
+          "nombre": "Leche",
+          "cantidad": 12,
+          "precio_unitario": 4600,
+          "unidad": "litro"
+        },
+        {
+          "nombre": "Huevos",
+          "cantidad": 30,
+          "precio_unitario": 650,
+          "unidad": "unidad"
+        },
+        {
+          "nombre": "Carne",
+          "cantidad": 5,
+          "precio_unitario": 31000,
+          "unidad": "kg"
+        },
+        {
+          "nombre": "Aceite",
+          "cantidad": 3,
+          "precio_unitario": 9800,
+          "unidad": "litro"
+        }
+      ],
+      "simulado": true,
+      "requiere_revision": true,
+      "advertencia": "Datos de muestra. La imagen cargada NO se analizó en este modo."
+    }
+  }
+}
