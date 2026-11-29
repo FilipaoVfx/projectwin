@@ -243,3 +243,15 @@ def test_correos_en_paralelo_no_se_pisan():
         estado = c.get(f"/natilleras/{n['id']}").json()
         assert estado["votaciones"] and any(p["miembro_id"] == "marta" for p in estado["prestamos"])
         assert any(p["miembro_id"] == "juan" for p in estado["promesas"]) and estado["por_identificar"]
+
+
+def test_un_recibo_del_stack_desde_la_cuenta_del_tesorero_no_va_al_parche():
+    """Regresión: los recibos salen desde la misma cuenta que es el buzón del parche; sin [parche] van al stack."""
+    from app.stack.generador import correo, perfil_indie_hacker
+
+    with arrancar(sembrar=True) as c:
+        sembrar(c)
+        r = perfil_indie_hacker(hoy())[-1]
+        eml = bytes(correo(r, para="felipearango306@gmail.com", de="Pulso demo · Hostinger <felipearango306@gmail.com>")).decode()
+        doc = c.post("/stack/recibos/importar", json={"eml": eml}).json()
+        assert "clase" not in doc and doc["estado"] == "procesado"

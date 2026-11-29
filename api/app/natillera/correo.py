@@ -160,7 +160,13 @@ def es_de_natillera(c: dict) -> bool:
     s = c["asunto"].lower()
     if "[parche]" in s or "pulso voto" in s or "pulso privado" in s:
         return bool(servicio.natilleras())
-    return any(servicio.por_correo(g, c.get("reply_to") or c["remitente"]) for g in servicio.natilleras())
+    # Sin marca en el asunto, solo cuenta si lo escribe un MIEMBRO. El tesorero escribe al buzón desde la misma cuenta
+    # (recibos, reenvíos personales): lo suyo sin marca no es del parche.
+    for g in servicio.natilleras():
+        m = servicio.por_correo(g, c.get("reply_to") or c["remitente"])
+        if m and not m.get("es_yo"):
+            return True
+    return False
 
 
 def quien(c: dict, g: dict) -> dict | None:
