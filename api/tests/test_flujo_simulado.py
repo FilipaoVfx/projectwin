@@ -146,3 +146,11 @@ def test_saldos_con_la_forma_real_de_belo():
                        "yield": {"rate": "3.32%", "extraYield": "6.67%", "totalYield": "10.00%"}}]}
     s = normalizar_saldos(crudo)[0]
     assert (s["rendimiento_anual"], s["rendimiento_base"], s["rendimiento_extra"]) == ("0.1", "0.0332", "0.0667")
+
+
+def test_error_de_belo_dentro_de_grupos_de_excepciones():
+    from app.belo import ErrorBelo, _buscar
+
+    err = ErrorBelo("insufficient_funds", "Insufficient balance for this operation", None)
+    grupo = BaseExceptionGroup("tarea", [BaseExceptionGroup("sesion", [err])])
+    assert _buscar(grupo, ErrorBelo) is err and _buscar(ValueError("x"), ErrorBelo) is None

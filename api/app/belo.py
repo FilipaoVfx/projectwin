@@ -75,6 +75,18 @@ def _es_401(exc: BaseException) -> bool:
     return False
 
 
+def _buscar(exc: BaseException, tipo: type) -> BaseException | None:
+    """Encuentra una excepción de `tipo` dentro de grupos de excepciones (anyio/MCP las anidan)."""
+    pendientes = [exc]
+    while pendientes:
+        x = pendientes.pop()
+        if isinstance(x, tipo):
+            return x
+        if isinstance(x, BaseExceptionGroup):
+            pendientes.extend(x.exceptions)
+    return None
+
+
 def _resultado(res: Any) -> Any:
     textos = "\n".join(c.text for c in res.content if getattr(c, "type", None) == "text")
     if res.is_error:
@@ -126,9 +138,12 @@ class BeloReal:
                     return await trabajo(cliente)
         except ErrorBelo:
             raise
-        except BaseException as e:  # el SDK envuelve los errores HTTP en grupos de excepciones
+        except BaseException as e:  # el SDK envuelve los errores (HTTP y de las herramientas) en grupos de excepciones
             if vio_401 or _es_401(e):
                 raise NoConectado() from e
+            interno = _buscar(e, ErrorBelo)
+            if interno is not None:
+                raise interno from None
             raise
 
     async def llamar(self, herramienta: str, argumentos: dict | None = None) -> Any:
