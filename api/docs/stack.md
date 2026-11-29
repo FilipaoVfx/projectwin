@@ -4,7 +4,7 @@ El radar del stack lee los recibos y avisos de los servicios que paga un indie h
 
 Este documento cubre la **primera pieza**, el generador de recibos sintéticos. Sirve para dos cosas:
 
-1. **Llenar la bandeja que escucha el radar** con correos parecidos a los reales. El envío por Gmail se agrega después.
+1. **Llenar la bandeja que escucha el radar** con correos parecidos a los reales, enviados por Gmail a la misma cuenta.
 2. **Ser el set de prueba del radar.** La respuesta correcta de cada recibo se guarda en `indice.json`, fuera del correo, y sirve para medir cuánto acierta la lectura.
 
 Código: [`app/stack/catalogo.py`](../app/stack/catalogo.py) (datos investigados, con fuentes) y [`app/stack/generador.py`](../app/stack/generador.py).
@@ -67,3 +67,35 @@ Por cada correo:
 - **Plazos y estado:** `ciclo`, `periodo_desde` y `periodo_hasta`, `pagado`, `proximo_cobro`, `vence` y `renovacion_automatica`.
 
 Ninguno de estos datos viaja en el correo: el radar tiene que sacarlos del texto, como pasaría con un recibo real.
+
+## Envío por Gmail
+
+[`app/stack/gmail.py`](../app/stack/gmail.py) autoriza una cuenta de Gmail con dos permisos, **leer** (`gmail.readonly`, para el radar) y **enviar** (`gmail.send`, para el generador), y le envía los recibos a ella misma. Llegan a la bandeja de entrada como no leídos.
+
+| Variable | Para qué |
+|---|---|
+| `PULSO_GMAIL_CLIENTE` | JSON del cliente OAuth «web» de Google Cloud. Debe tener registrada la dirección de retorno `http://localhost:8765/gmail/callback` |
+| `PULSO_GMAIL_CUENTA` | Cuenta esperada. Si se autoriza otra, no se guarda nada |
+
+**Autorizar.** Funciona como el login de Belo:
+1. Abrir `<URL de la API>/gmail/conectar`, un enlace corto que redirige a Google.
+2. Aceptar los dos permisos.
+3. Copiar la dirección `http://localhost:8765/gmail/callback?...` en la que termina el navegador.
+4. Ejecutar:
+
+```bash
+.venv/bin/python -m app.stack.gmail completar "<dirección>"
+```
+
+El token queda en `<PULSO_DIR_DATOS>/gmail/token.json`, con permisos `600` y fuera de git.
+
+**Enviar:**
+
+```bash
+.venv/bin/python -m app.stack.gmail enviar --hoy 2026-11-29                     # los 25 del perfil
+.venv/bin/python -m app.stack.gmail enviar --servicio hostinger --escenario pago_fallido --repetir   # uno, en vivo
+.venv/bin/python -m app.stack.gmail enviar --simular                            # qué enviaría, sin enviar
+.venv/bin/python -m app.stack.gmail estado
+```
+
+Los enviados quedan anotados en `gmail/enviados.json` para no repetirlos; `--repetir` los vuelve a mandar.

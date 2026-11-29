@@ -164,6 +164,21 @@ async def auth_estado():
     return {**e.oauth.estado(), "modo": "real"}
 
 
+@app.get("/gmail/conectar", tags=["conexión"], summary="Enlace corto a la autorización de Gmail (radar del stack)")
+async def gmail_conectar():
+    """Redirige a la autorización de Google (leer y enviar correos) de la cuenta configurada en `PULSO_GMAIL_CUENTA`.
+
+    Solo **inicia** la autorización: Google vuelve a `http://localhost:8765/gmail/callback` y esa dirección se completa
+    con `python -m app.stack.gmail completar`, que verifica la cuenta antes de guardar el token.
+    """
+    from .stack import gmail
+
+    try:
+        return RedirectResponse(gmail.enlace(), status_code=302)
+    except gmail.ErrorGmail as err:
+        raise HTTPException(503, {"error": "gmail_no_configurado", "mensaje": str(err)}) from None
+
+
 @app.get("/conectar", tags=["conexión"], summary="Enlace corto al login de Belo (sin clave)")
 async def conectar_corto():
     """Redirige a un login de Belo recién generado. Es para compartir a mano un enlace corto que no se rompa al copiarlo.
