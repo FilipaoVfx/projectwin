@@ -99,15 +99,25 @@ def test_conversar_sin_ia_usa_reglas(api):
 
 
 def test_autonomia_aprueba_solo_dentro_del_tope():
+    from datetime import timedelta
+
+    from app.estado import hoy
+
     with arrancar(sembrar=True) as api:
         api.post("/agente/activar", json={"nivel_autonomia": "autonomo", "tope_autonomo": {"COLt": "100000"}})
         ev = api.post("/agente/evaluar", json={}).json()
-        estados = {op["explicacion"].split(" a ")[0]: op["estado"] for op in ev["operaciones_propuestas"]}
         celular = next(op for op in ev["operaciones_propuestas"] if "claro.demo" in op["explicacion"])
-        assert celular["estado"] == "esperando_belo" and celular["aprobada_por"] == "agente"
-        arriendo = next(op for op in ev["operaciones_propuestas"] if "Arriendo" in op["explicacion"])
-        assert arriendo["estado"] == "esperando_tu_ok", estados  # sale en USDT, fuera del tope autónomo
+        assert celular["estado"] == "esperando_belo" and celular["aprobada_por"] == "agente"  # en pesos, dentro del tope
         assert any(d["tipo"] == "aprobacion_automatica" for d in api.get("/agente/decisiones").json())
+        # El arriendo vence en unos días: su conversión queda programada para el día anterior, no se cotiza hoy.
+        arriendo = [r for r in ev["recomendaciones"] if "Arriendo" in r["titulo"] and r["tipo"] == "convertir_para_pagar"]
+        assert arriendo and all(r["accion"]["convertir_el"] > hoy().isoformat() and r["estado"] == "pendiente" for r in arriendo)
+    with arrancar(sembrar=True) as api:
+        api.post("/economia/obligaciones", json={"nombre": "Repuesto", "monto": "900000", "moneda": "COLt", "vence": (hoy() + timedelta(days=1)).isoformat()})
+        api.post("/agente/activar", json={"nivel_autonomia": "autonomo", "tope_autonomo": {"COLt": "100000"}})
+        ev = api.post("/agente/evaluar", json={}).json()
+        repuesto = next(op for op in ev["operaciones_propuestas"] if "Repuesto" in op["explicacion"])
+        assert repuesto["estado"] == "esperando_tu_ok"  # sale en dólares, fuera del tope autónomo
 
 
 def test_conversar_con_ia_simulada(api, monkeypatch):

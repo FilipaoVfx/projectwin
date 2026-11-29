@@ -27,6 +27,8 @@ from .estado import auditar, e, hoy
 from .formato import ahora_iso, fmt, txt
 from .ia import ErrorIA, IANoDisponible, bloque_texto
 from .tasas import ESTABLES
+from . import rutas
+from .config import ajustes
 
 log = logging.getLogger("pulso.agente")
 
@@ -136,56 +138,80 @@ class Agente:
                 nuevas.append(rec)
             return rec
 
-        # R1 y R2: lo que vence en 7 días. Convertir justo a tiempo lo que falta; proponer el pago si hay destino.
-        flujos = self.gemelo.flujos(h - timedelta(days=60), h + timedelta(days=7), base)
-        reservado: dict[str, Decimal] = {}
-        for f in (f for f in flujos if f["tipo"] == "obligacion"):
+        # R1 y R2: el planificador de rutas (app/rutas.py). Un solo plan para los próximos días: sin contar dos veces un saldo,
+        # cada faltante cubierto por la ruta de menor costo total, convertido justo a tiempo, y lo que no alcanza dicho con números.
+        horizonte = ajustes().rutas_horizonte_dias
+        obligaciones = []
+        for f in (f for f in self.gemelo.flujos(h - timedelta(days=60), h + timedelta(days=horizonte), base) if f["tipo"] == "obligacion"):
             o = self.docs.buscar("obligaciones", f["referencia_id"])
-            if not o:
+            if o:
+                obligaciones.append({"id": o["id"], "nombre": o["nombre"], "monto": -f["monto"], "moneda": f["moneda"], "fecha": f["fecha"],
+                                     "prioridad": o.get("prioridad", "media"), "destino": o.get("destino"), "tipo_destino": o.get("tipo_destino")})
+        plan = rutas.planear(saldos, rendimientos, obligaciones, lambda m, de, a: self.gemelo.a_base(m, de, a), base, h)
+        for paso in plan["pasos"]:
+            o = paso["obligacion"]
+            dias = (o["fecha"] - h).days
+            if dias > 7:
                 continue
-            monto, moneda, dias = -f["monto"], f["moneda"], (f["fecha"] - h).days
             cuando = "venció" if dias < 0 else ("vence hoy" if dias == 0 else f"vence en {dias} días")
-            tiene = saldos.get(moneda, Decimal(0)) - reservado.get(moneda, Decimal(0))
-            referencia = {"tipo": "obligacion", "id": o["id"], "fecha": f["fecha"].isoformat()}
-            if tiene < monto:
-                faltan = monto - max(tiene, Decimal(0))
-                fuentes = sorted((m for m in ESTABLES if saldos.get(m, 0) > 0), key=lambda m: saldos[m], reverse=True)
-                fuente = next((m for m in fuentes if (self.gemelo.a_base(saldos[m], m, moneda) or 0) >= faltan), None)
-                solicitud = solicitud_para_recibir(fuente, moneda, faltan) if fuente else None
-                if solicitud:
-                    recomendar(
-                        f"convertir:{o['id']}:{f['fecha'].isoformat()}",
-                        tipo="convertir_para_pagar",
-                        agente="ruteador",
-                        titulo=f"Convertir lo justo para «{o['nombre']}»",
-                        detalle=f"«{o['nombre']}» {cuando} ({fmt(monto)} {moneda}). Te faltan {fmt(faltan)} {moneda}: propongo convertir solo eso desde {fuente}, para que el resto siga rindiendo.",
-                        urgencia="alta" if dias <= 2 else "media",
-                        impacto={"monto": txt(faltan, 2), "moneda": moneda},
-                        razones=[f"El vencimiento es el {f['fecha'].isoformat()}.", f"En {moneda} tienes {fmt(max(tiene, Decimal(0)))}.", f"{fuente} es la moneda con más saldo para cubrirlo."],
-                        alternativas=["Convertir todo hoy (pierdes rendimiento en dólares).", "Esperar al día del vencimiento (más riesgo de que cambie el precio)."],
-                        datos_usados={"obligacion_id": o["id"], "saldo_en_moneda": txt(tiene, 2), "fuente": fuente},
-                        accion={"tipo": "operacion", "solicitud": {**solicitud, "motivo": f"Pagar «{o['nombre']}»", "agente": "ruteador", "referencia": referencia}},
-                    )
-                else:
-                    hallazgos.append({"tipo": "no_alcanza", "severidad": "alta", "mensaje": f"No alcanza para «{o['nombre']}» ({fmt(monto)} {moneda}, {cuando}) ni convirtiendo lo que tienes."})
-            elif o.get("destino") and dias <= 3:
-                reservado[moneda] = reservado.get(moneda, Decimal(0)) + monto
+            referencia = {"tipo": "obligacion", "id": o["id"], "fecha": o["fecha"].isoformat()}
+            for n, t in enumerate(paso["tramos"], 1):
+                varias = len(paso["tramos"]) > 1
+                elegida = next(r for r in paso["evaluadas"] if r["origen"] == t["origen"])
+                otras = [r for r in paso["evaluadas"] if r["origen"] != t["origen"]]
+                porque = (f"{t['origen']} rinde {fmt(elegida['rendimiento_anual'] * 100)} % anual"
+                          + (f", menos que {', '.join(f'{r['origen']} ({fmt(r['rendimiento_anual'] * 100)} %)' for r in otras)}: gastarlo primero conserva más rendimiento"
+                             if otras and all(r['rendimiento_anual'] >= elegida['rendimiento_anual'] for r in otras) else "")
+                          + f"; la conversión cuesta ≈ {fmt(elegida['diferencial'] * 100)} %.")
                 recomendar(
-                    f"pagar:{o['id']}:{f['fecha'].isoformat()}",
+                    f"convertir:{o['id']}:{o['fecha'].isoformat()}:{t['origen']}",
+                    tipo="convertir_para_pagar",
+                    agente="ruteador",
+                    titulo=f"Ruta para «{o['nombre']}»: {t['origen']} → {o['moneda']}" + (f" (parte {n} de {len(paso['tramos'])})" if varias else ""),
+                    detalle=(f"«{o['nombre']}» {cuando} ({fmt(dec(o['monto']))} {o['moneda']}). Ya tienes {fmt(paso['propio'])} {o['moneda']} apartados para esto; "
+                             f"faltan {fmt(paso['falta'])}. Ruta elegida: {rutas.texto_ruta(t, base)}. "
+                             f"Conviértelo el {paso['convertir_el'].isoformat()}, justo a tiempo: antes perderías rendimiento sin necesidad."),
+                    urgencia="alta" if dias <= 2 else "media",
+                    impacto={"monto": txt(t["recibe"], 2), "moneda": o["moneda"], "costo_estimado_base": txt(t["costo_diferencial_base"], 2)},
+                    razones=[f"El pago {cuando} ({o['fecha'].isoformat()}).", porque,
+                             f"El plan reserva cada saldo una sola vez: después de esto te quedan {fmt(plan['restante'].get(t['origen'], 0))} {t['origen']} libres."],
+                    alternativas=rutas.alternativas(paso, base, h),
+                    datos_usados={"obligacion_id": o["id"], "plan": {"origen": t["origen"], "paga": txt(t["paga"], 6), "recibe": txt(t["recibe"], 2),
+                                                                     "convertir_el": paso["convertir_el"].isoformat(), "supuestos": plan["supuestos"]},
+                                  "rutas_evaluadas": [{"origen": r["origen"], "costo_total_30d_base": txt(r["costo_total_base"], 2), "cubre_todo": r["cubre_todo"],
+                                                       "rendimiento_anual": str(r["rendimiento_anual"]), "elegida": bool(r.get("elegida"))} for r in paso["evaluadas"]]},
+                    accion={"tipo": "operacion", "convertir_el": paso["convertir_el"].isoformat(),
+                            "solicitud": {**t["solicitud"], "motivo": f"Pagar «{o['nombre']}»", "agente": "ruteador", "referencia": referencia}},
+                )
+            if not paso["tramos"] and paso["falta"] <= 0 and o.get("destino") and dias <= 3:
+                recomendar(
+                    f"pagar:{o['id']}:{o['fecha'].isoformat()}",
                     tipo="pagar_obligacion",
                     agente="ruteador",
                     titulo=f"Pagar «{o['nombre']}»",
-                    detalle=f"«{o['nombre']}» {cuando}. Tienes {fmt(tiene)} {moneda}: propongo enviar {fmt(monto)} {moneda} a {o['destino']}.",
+                    detalle=f"«{o['nombre']}» {cuando}. Está cubierto con tu saldo en {o['moneda']}: propongo enviar {fmt(dec(o['monto']))} {o['moneda']} a {o['destino']}.",
                     urgencia="alta" if dias <= 1 else "media",
-                    impacto={"monto": txt(monto, 2), "moneda": moneda},
-                    razones=[f"El vencimiento es el {f['fecha'].isoformat()}.", f"Hay saldo suficiente en {moneda}.", f"El destino {o['destino']} está registrado en la obligación."],
+                    impacto={"monto": txt(dec(o["monto"]), 2), "moneda": o["moneda"]},
+                    razones=[f"El vencimiento es el {o['fecha'].isoformat()}.", f"El plan ya reservó {fmt(dec(o['monto']))} {o['moneda']} para este pago.",
+                             f"El destino {o['destino']} está registrado en la obligación."],
                     alternativas=["Pagarlo tú desde la app de Belo y marcarlo como pagado."],
                     datos_usados={"obligacion_id": o["id"], "destino": o["destino"]},
                     accion={"tipo": "operacion", "solicitud": {"tipo": "transferencia", "destino": o["destino"], "tipo_destino": o.get("tipo_destino") or "BELOTAG",
-                                                                "moneda": moneda, "monto": txt(monto, 2), "motivo": f"Pago de «{o['nombre']}»", "agente": "ruteador", "referencia": referencia}},
+                                                                "moneda": o["moneda"], "monto": txt(dec(o["monto"]), 2), "motivo": f"Pago de «{o['nombre']}»",
+                                                                "agente": "ruteador", "referencia": referencia}},
                 )
-            else:
-                reservado[moneda] = reservado.get(moneda, Decimal(0)) + monto
+        if plan["sin_cubrir"]:
+            cubiertas = [p["obligacion"]["nombre"] for p in plan["pasos"] if p["cubierta"]]
+            criterio = ("Como no alcanza para todo, cubrí primero lo de prioridad alta" if plan["criterio"] == "prioridad" else "Cubrí primero lo que vence antes")
+            for x in plan["sin_cubrir"]:
+                en_base = "" if x["moneda"] == base else f" (≈ {fmt(x['falta_base'] or 0)} {base})"
+                hallazgos.append({"tipo": "no_alcanza", "severidad": "alta",
+                                  "mensaje": f"Para «{x['nombre']}» ({x['fecha'].isoformat()}) faltan {fmt(x['falta'])} {x['moneda']}{en_base} aun usando todo lo convertible. "
+                                             f"{criterio}" + (f": {', '.join(cubiertas[:4])}." if cubiertas else ".")})
+        if plan["volatiles_no_usadas"]:
+            hallazgos.append({"tipo": "rutas_volatiles", "severidad": "baja",
+                              "mensaje": f"No usé {', '.join(plan['volatiles_no_usadas'])} para pagar: su precio varía; si quieres usarlo, conviértelo tú antes."})
+        self._ultimo_plan = plan
 
         # R3: liquidez proyectada.
         for a in proy["alertas"]:
@@ -211,10 +237,12 @@ class Agente:
         if not proy["alertas"] and libre > 0 and len(estables) > 1:
             mejor = max(estables, key=estables.get)
             for moneda, tasa in estables.items():
-                if moneda == mejor or estables[mejor] - tasa < Decimal("0.015") or saldos.get(moneda, 0) <= 0:
+                # Solo lo que el plan de pagos deja libre: lo comprometido para un pago no se mueve a rendir.
+                libre_moneda = plan["restante"].get(moneda, Decimal(0))
+                if moneda == mejor or estables[mejor] - tasa < Decimal("0.015") or libre_moneda <= 0:
                     continue
                 libre_en_moneda = self.gemelo.a_base(libre, base, moneda) or Decimal(0)
-                monto = min(saldos[moneda], libre_en_moneda) * Decimal("0.5")
+                monto = min(libre_moneda, libre_en_moneda) * Decimal("0.5")
                 if monto < 10:
                     continue
                 ganancia = (self.gemelo.a_base(monto, moneda, base) or 0) * (estables[mejor] - tasa)
@@ -308,7 +336,8 @@ class Agente:
         # Autonomía: de recomendación a operación cotizada (y, en autónomo, aprobada dentro del tope).
         operaciones = []
         if cfg["activo"] and cfg["nivel_autonomia"] in {"proponer", "autonomo"}:
-            for rec in self.docs.listar("recomendaciones", lambda d: d["estado"] == "pendiente" and (d.get("accion") or {}).get("tipo") == "operacion"):
+            for rec in self.docs.listar("recomendaciones", lambda d: d["estado"] == "pendiente" and (d.get("accion") or {}).get("tipo") == "operacion"
+                                        and (d["accion"].get("convertir_el") or h.isoformat()) <= h.isoformat()):  # justo a tiempo: la cotización vence en segundos
                 op = await self._ejecutar_recomendacion(rec, por="agente")
                 if op:
                     operaciones.append(op)
@@ -332,6 +361,35 @@ class Agente:
         auditar("agente", "agente.evaluo", f"{len(hallazgos)} hallazgos, {len(nuevas)} recomendaciones nuevas, {len(operaciones)} operaciones propuestas", {"tipo": "evaluacion"})
         e.bus.publicar("evaluacion", {k: resultado[k] for k in ("evaluado_en", "nuevas", "hallazgos")})
         return resultado
+
+    # ---------- Pulso personal: un resumen al día, finito ----------
+
+    async def pulso(self, forzar: bool = False) -> dict:
+        """Hasta 5 tarjetas ordenadas por urgencia, con cierre «Eso es todo por hoy». Si nada es alto o medio, silencio."""
+        h = hoy()
+        previo = next(iter(self.docs.listar("pulso", lambda d: d["fecha"] == h.isoformat(), recientes_primero=True)), None)
+        if previo and not forzar:
+            return previo
+        ev = await self.evaluar()
+        prefs = self.config().get("preferencias_pulso", {})
+        peso = {"alta": 0, "media": 1, "baja": 2}
+        tarjetas = []
+        for r in ev["recomendaciones"]:
+            if r["estado"] != "pendiente" or prefs.get(r["tipo"]) == "ocultar" and r.get("urgencia") != "alta":
+                continue
+            nivel = peso.get(r.get("urgencia") or "media", 1) + (1 if prefs.get(r["tipo"]) == "no_util" and r.get("urgencia") != "alta" else 0)
+            tarjetas.append({"tipo": r["tipo"], "nivel": nivel, "titulo": r["titulo"], "detalle": r["detalle"], "recomendacion_id": r["id"],
+                             "convertir_el": (r.get("accion") or {}).get("convertir_el")})
+        for x in ev["hallazgos"]:
+            if x.get("severidad") in ("alta", "media") and prefs.get(x["tipo"]) != "ocultar":
+                tarjetas.append({"tipo": x["tipo"], "nivel": peso[x["severidad"]], "titulo": x["mensaje"], "detalle": None, "recomendacion_id": None})
+        tarjetas.sort(key=lambda t: t["nivel"])
+        elegidas = tarjetas[:5]
+        doc = self.docs.crear("pulso", {"fecha": h.isoformat(), "tarjetas": elegidas, "descartadas": len(tarjetas) - len(elegidas),
+                                        "silencio": not any(t["nivel"] <= 1 for t in elegidas), "cierre": "Eso es todo por hoy.", "generado": ahora_iso()})
+        e.bus.publicar("pulso", {"fecha": doc["fecha"], "tarjetas": len(elegidas), "silencio": doc["silencio"]})
+        auditar("agente", "agente.pulso", f"{len(elegidas)} tarjetas" + (" (silencio: nada urgente)" if doc["silencio"] else ""), {"tipo": "pulso", "id": doc["id"]})
+        return doc
 
     async def _ejecutar_recomendacion(self, rec: dict, por: str) -> dict | None:
         """Convierte una recomendación accionable en operación (cotizada, pasa por el pacto)."""
@@ -801,6 +859,49 @@ async def aceptar(rec_id: str):
 @router.post("/recomendaciones/{rec_id}/descartar", summary="Descartar una recomendación")
 async def descartar(rec_id: str, datos: Descartar | None = None):
     return e.agente.descartar(rec_id, datos.motivo if datos else None)
+
+
+class FeedbackPulso(BaseModel):
+    tipo: str = Field(examples=["convertir_para_pagar"])
+    reaccion: Literal["util", "no_util", "ocultar", "neutral"]
+
+
+@router.get("/pulso", summary="El Pulso de hoy: hasta 5 tarjetas, o silencio si todo está en orden")
+async def pulso_hoy():
+    return await e.agente.pulso()
+
+
+@router.post("/pulso", summary="Generar el Pulso de hoy otra vez")
+async def pulso_ahora():
+    return await e.agente.pulso(forzar=True)
+
+
+@router.post("/pulso/feedback", summary="«Útil», «no útil» o «no me muestres esto» (lo urgente nunca se oculta)")
+async def pulso_feedback(datos: FeedbackPulso):
+    prefs = dict(e.agente.config().get("preferencias_pulso", {}))
+    if datos.reaccion == "neutral":
+        prefs.pop(datos.tipo, None)
+    else:
+        prefs[datos.tipo] = datos.reaccion
+    e.agente.guardar_config({"preferencias_pulso": prefs})
+    return {"preferencias_pulso": prefs}
+
+
+@router.get("/rutas", summary="El plan de rutas de pago de los próximos días (con las rutas evaluadas y sus costos)")
+async def plan_rutas():
+    await e.agente.evaluar()
+    plan = getattr(e.agente, "_ultimo_plan", None) or {"pasos": [], "sin_cubrir": []}
+    def limpio(v):
+        if isinstance(v, dict):
+            return {k: limpio(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [limpio(x) for x in v]
+        if isinstance(v, Decimal):
+            return txt(v, 6)
+        if isinstance(v, date):
+            return v.isoformat()
+        return v
+    return limpio(plan)
 
 
 @router.get("/auditoria", summary="Trazabilidad de acciones")

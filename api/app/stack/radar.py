@@ -393,6 +393,10 @@ def fecha_es(d: date | None) -> str:
     return f"{d.day} de {MESES[d.month - 1]}" if d else ""
 
 
+def dias_txt(n: int) -> str:
+    return f"{n} día" if n == 1 else f"{n} días"
+
+
 def usd_txt(valor) -> str:
     return f"{Decimal(valor):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -725,23 +729,20 @@ class Radar:
                 else:
                     falla = s["estado"] == "pago_fallido"
                     falta = max(Decimal(0), comprometido - usdt) if s.get("pendiente") else Decimal(0)
-                    accion: dict = {"tipo": "informativa"}
-                    if falta > 0:
-                        from ..agente import solicitud_para_recibir
-
-                        fuente = next((m for m in ("COLt", "USDC", "ARGt", "BRAt", "MEXt") if saldos.get(m, 0) > 0), None)
-                        solicitud = solicitud_para_recibir(fuente, "USDT", falta) if fuente else None
-                        if solicitud:
-                            accion = {"tipo": "operacion", "solicitud": {**solicitud, "motivo": f"Dólares para {nombre}", "agente": "ruteador",
-                                                                         "referencia": {"tipo": "stack", "id": s["id"], "fecha": prox.isoformat()}}}
-                    cuando = "hoy" if dias == 0 else (f"en {dias} días" if dias > 0 else f"hace {-dias} días")
+                    accion: dict = {"tipo": "informativa"}  # la conversión, si hace falta, la propone el planificador de rutas (un solo plan)
+                    cuando = "hoy" if dias == 0 else (f"en {dias_txt(dias)}" if dias > 0 else f"hace {dias_txt(-dias)}")
+                    if falla:
+                        titulo = f"El cobro de {nombre} falló"
+                        detalle = f"{s['proveedor']} no pudo cobrar {usd_txt(monto)} USD. Si no se paga antes del {fecha_es(prox)}, el servicio se suspende. "
+                    else:
+                        titulo = f"{nombre}: cobro {cuando}"
+                        detalle = f"{s['proveedor']} cobrará {usd_txt(monto)} USD {cuando}. "
                     recomendar(
                         f"stack_cobro:{s['id']}:{prox.isoformat()}",
                         tipo="stack_cobro", agente="guardian" if falla else "ruteador",
-                        titulo=(f"El cobro de {nombre} falló" if falla else f"{nombre}: cobro {cuando}"),
-                        detalle=(f"{s['proveedor']} no pudo cobrar {usd_txt(monto)} USD. Si no se paga antes del {fecha_es(prox)}, el servicio se suspende. "
-                                 if falla else f"{s['proveedor']} cobrará {usd_txt(monto)} USD {cuando}. ")
-                        + (f"Te faltan {fmt(falta)} USDT para cubrir lo que viene: propongo convertir solo eso." if falta > 0
+                        titulo=titulo,
+                        detalle=detalle
+                        + (f"Te faltan {fmt(falta)} USDT para cubrir lo que viene: la ruta para conseguirlos está en tus recomendaciones." if falta > 0
                            else f"Tus {fmt(usdt)} USDT alcanzan; quedan previstos en tu plan."),
                         urgencia="alta" if falla or dias <= 2 else "media",
                         impacto={"monto": txt(monto, 2), "moneda": "USD"},
@@ -768,7 +769,7 @@ class Radar:
                 if s["estado"] == "vencida" and vence:
                     recomendar(
                         f"stack_dominio_vencido:{s['id']}", tipo="stack_dominio", agente="guardian",
-                        titulo=f"{s['referencia']} venció hace {(h - vence).days} días",
+                        titulo=f"{s['referencia']} venció hace {(h - vence).days} día{'' if (h - vence).days == 1 else 's'}",
                         detalle="Todavía se puede recuperar en el periodo de gracia. Si no lo usas, déjalo ir y ahorras la renovación.",
                         urgencia="media", impacto={"monto": (s.get("pendiente") or {}).get("total") or "0", "moneda": "USD"},
                         razones=["Lo dice el aviso de vencimiento del registrador.", "ICANN obliga a avisar dentro de los 5 días posteriores al vencimiento."],

@@ -73,7 +73,24 @@ async def vida(_: FastAPI):
 
     programador = Programador()
     programador.iniciar()
+
+    async def pulso_diario():
+        # El Pulso personal corre solo a su hora (America/Bogota) una vez al día.
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        while True:
+            try:
+                ahora = datetime.now(ZoneInfo(a.zona_horaria))
+                if ahora.strftime("%H:%M") >= a.agente_hora_pulso and not e.docs.listar("pulso", lambda d: d["fecha"] == ahora.date().isoformat()):
+                    await e.agente.pulso()
+            except Exception:  # noqa: BLE001
+                logging.getLogger("pulso").exception("Pulso diario: falló esta vuelta")
+            await asyncio.sleep(60)
+
+    tarea_pulso = asyncio.create_task(pulso_diario()) if a.agente_pulso_activo else asyncio.create_task(asyncio.sleep(0))
     yield
+    tarea_pulso.cancel()
     await programador.detener()
     await e.radar.detener()
     e.vigia.detener()

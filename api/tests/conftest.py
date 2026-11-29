@@ -18,6 +18,7 @@ def arrancar(sembrar: bool) -> TestClient:
         PULSO_CLAVE_API="clave-de-prueba",
         PULSO_SEMBRAR_DEMO="true" if sembrar else "false",
         PULSO_IA_PROVEEDOR="ninguna",
+        PULSO_AGENTE_PULSO_ACTIVO="false",
     )
     from app.config import ajustes
 

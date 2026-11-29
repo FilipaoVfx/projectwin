@@ -67,6 +67,13 @@ class Ajustes(BaseSettings):
     # Con true, además concilian leyendo los movimientos de Belo (no recomendado: evita conflictos con la app oficial).
     mcp_lectura_funciones_propias: bool = False
 
+    # Planificador de rutas de pago (app/rutas.py). Diferenciales estimados: Belo incluye su comisión en el precio.
+    rutas_spread_local: str = "0.008"  # pesos ↔ dólar digital
+    rutas_spread_estables: str = "0.002"  # USDT ↔ USDC
+    rutas_horizonte_dias: int = 14
+    agente_hora_pulso: str = "07:00"  # el Pulso personal del día (hora de Colombia)
+    agente_pulso_activo: bool = True
+
     # Natillera (ver app/natillera y docs/natillera.md).
     natillera_enviar: bool = True  # escribir de verdad por Gmail (si está conectado); si no, queda en la bandeja de salida
     natillera_usura_ea: str = "0.2834"  # tasa de usura (E.A.) certificada por la Superfinanciera; actualizar cada mes
