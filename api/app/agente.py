@@ -385,7 +385,10 @@ class Agente:
                 tarjetas.append({"tipo": x["tipo"], "nivel": peso[x["severidad"]], "titulo": x["mensaje"], "detalle": None, "recomendacion_id": None})
         tarjetas.sort(key=lambda t: t["nivel"])
         elegidas = tarjetas[:5]
+        analisis = next(iter(self.docs.listar("analisis", lambda d: d["fecha"] == h.isoformat(), recientes_primero=True)), None)
         doc = self.docs.crear("pulso", {"fecha": h.isoformat(), "tarjetas": elegidas, "descartadas": len(tarjetas) - len(elegidas),
+                                        "analisis": {"id": analisis["id"], "titular": analisis["explicacion"]["titular"], "resumen": analisis["explicacion"]["resumen"],
+                                                     "verificado": analisis["verificado"]} if analisis else None,
                                         "silencio": not any(t["nivel"] <= 1 for t in elegidas), "cierre": "Eso es todo por hoy.", "generado": ahora_iso()})
         e.bus.publicar("pulso", {"fecha": doc["fecha"], "tarjetas": len(elegidas), "silencio": doc["silencio"]})
         auditar("agente", "agente.pulso", f"{len(elegidas)} tarjetas" + (" (silencio: nada urgente)" if doc["silencio"] else ""), {"tipo": "pulso", "id": doc["id"]})
@@ -885,6 +888,24 @@ async def pulso_feedback(datos: FeedbackPulso):
         prefs[datos.tipo] = datos.reaccion
     e.agente.guardar_config({"preferencias_pulso": prefs})
     return {"preferencias_pulso": prefs}
+
+
+@router.post("/analisis", summary="Análisis con IA: el crítico propone escenarios, el motor los calcula y el explicador los cuenta con cifras verificadas")
+async def analisis():
+    from .cerebro import ErrorCerebro, analizar
+
+    try:
+        return await analizar()
+    except ErrorCerebro as err:
+        raise HTTPException(503, {"error": "cerebro_no_disponible", "mensaje": str(err)}) from None
+
+
+@router.get("/analisis", summary="El último análisis con IA")
+async def ultimo_analisis():
+    ultimo = next(iter(e.docs.listar("analisis", recientes_primero=True)), None)
+    if not ultimo:
+        raise HTTPException(404, {"error": "no_encontrado", "mensaje": "Todavía no hay un análisis."})
+    return ultimo
 
 
 @router.get("/rutas", summary="El plan de rutas de pago de los próximos días (con las rutas evaluadas y sus costos)")

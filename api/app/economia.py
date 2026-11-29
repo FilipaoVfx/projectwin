@@ -159,7 +159,8 @@ class EventoEntrada(BaseModel):
 class Cambio(BaseModel):
     """Un cambio hipotético para escenarios y simulaciones."""
 
-    tipo: Literal["gasto_unico", "ingreso_unico", "nueva_obligacion", "quitar_obligacion", "ajustar_obligacion", "pagar_ocurrencia", "aporte_meta", "transferencia"]
+    tipo: Literal["gasto_unico", "ingreso_unico", "nueva_obligacion", "quitar_obligacion", "ajustar_obligacion", "pagar_ocurrencia", "aporte_meta", "transferencia",
+                  "quitar_ingreso", "retrasar_ingreso"]
     monto: str | None = Field(None, pattern=MONTO)
     moneda: str | None = None
     fecha: date | None = None
@@ -167,6 +168,7 @@ class Cambio(BaseModel):
     recurrencia: Recurrencia = "unica"
     obligacion_id: str | None = None
     meta_id: str | None = None
+    ingreso_id: str | None = Field(None, description="Para quitar_ingreso (¿y si no llega?) y retrasar_ingreso (¿y si llega el `fecha`?)")
 
 
 class Escenario(BaseModel):
@@ -256,11 +258,14 @@ class Gemelo:
                 if f.isoformat() in pagadas or (o["id"], f.isoformat()) in adelantadas:
                     continue
                 salida.append(self._flujo(f, "obligacion", o["nombre"], -monto, o["moneda"], base, o["id"], o.get("prioridad", "media")))
+        sin_ingreso = {c.get("ingreso_id") for c in cambios if c["tipo"] == "quitar_ingreso"}
+        retrasos = {c.get("ingreso_id"): fecha(c.get("fecha")) for c in cambios if c["tipo"] == "retrasar_ingreso" and c.get("fecha")}
         for i in self.docs.listar("ingresos_esperados", lambda d: d.get("estado", "esperado") == "esperado"):
-            if conservador and float(i.get("probabilidad", 1)) < 1:
+            if (conservador and float(i.get("probabilidad", 1)) < 1) or i["id"] in sin_ingreso:
                 continue
             recibidas = set(i.get("recibidas", []))
-            for f in ocurrencias(fecha(i["fecha"]), i.get("recurrencia"), desde, hasta):
+            inicio = retrasos.get(i["id"]) or fecha(i["fecha"])
+            for f in ocurrencias(inicio, i.get("recurrencia"), desde, hasta):
                 if f.isoformat() in recibidas:
                     continue
                 factor = Decimal(str(i.get("probabilidad", 1)))

@@ -74,6 +74,12 @@ class Ajustes(BaseSettings):
     agente_hora_pulso: str = "07:00"  # el Pulso personal del día (hora de Colombia)
     agente_pulso_activo: bool = True
 
+    # Cerebro (app/cerebro.py): crítico + explicador con OpenAI. La clave va en OPENAI_API_KEY (fuera de git).
+    cerebro_modelo: str = "gpt-5.5"
+    cerebro_esfuerzo_critico: str = "medium"
+    cerebro_esfuerzo_explicador: str = "low"
+    cerebro_timeout_s: float = 180
+
     # Natillera (ver app/natillera y docs/natillera.md).
     natillera_enviar: bool = True  # escribir de verdad por Gmail (si está conectado); si no, queda en la bandeja de salida
     natillera_usura_ea: str = "0.2834"  # tasa de usura (E.A.) certificada por la Superfinanciera; actualizar cada mes

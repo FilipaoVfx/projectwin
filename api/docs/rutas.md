@@ -35,3 +35,25 @@ Código: [`app/rutas.py`](../app/rutas.py); se integra en `Agente.evaluar` (R1 y
 | `GET /agente/rutas` | El plan de los próximos días: cada pago, lo apartado, los tramos de conversión, las rutas evaluadas con su costo y lo que no alcanza |
 | `GET /agente/pulso` · `POST /agente/pulso` | El Pulso de hoy (uno al día) y regenerarlo |
 | `POST /agente/pulso/feedback` | `{tipo, reaccion: util · no_util · ocultar · neutral}`. Lo urgente nunca se oculta |
+
+## Cerebro: crítico → motor → explicador (OpenAI, `app/cerebro.py`)
+
+`POST /agente/analisis` (unos 80 s) · `GET /agente/analisis` (el último).
+
+1. **Crítico (B, `SISTEMA_CRITICO`).** Hace de director financiero personal. Lee el estado y el plan del motor y busca, en orden: supuestos frágiles, concentración y timing, costo de oportunidad, coherencia con metas y prioridades. Cada riesgo cita su evidencia (campo y valor). Propone **como máximo 3 escenarios** con cambios que el motor sabe simular, entre ellos `quitar_ingreso` y `retrasar_ingreso`.
+2. **Motor.** Valida cada escenario (los mal formados se descartan y se informan) y los calcula con `Gemelo.escenarios`.
+3. **Explicador (A, `SISTEMA_EXPLICADOR`).** Escribe titular, resumen, plan explicado (ruta, por qué frente a las descartadas, cuándo), lectura de cada escenario, recomendación con su compromiso, riesgos, supuestos, qué cambiaría la decisión y datos faltantes. **Toda cifra tiene que estar en los datos.**
+4. **Verificación.** Cada número del texto se compara con los datos (tolerancia de redondeo, tasas como porcentaje; se excluyen fechas y conteos ≤ 31). Si hay cifras que no aparecen, se pide una corrección **una vez**; si persisten, el análisis queda `verificado: false` y se listan.
+
+**Privacidad:** a OpenAI van montos, monedas, fechas y nombres de conceptos. No van correos, belotags, destinos ni nombres de pagadores (`tests/test_cerebro.py`).
+
+**Configuración:**
+- `OPENAI_API_KEY`: está en `.env.*`, fuera de git.
+- `PULSO_CEREBRO_MODELO`: por defecto `gpt-5.5`.
+- `PULSO_CEREBRO_ESFUERZO_CRITICO` (`medium`) y `PULSO_CEREBRO_ESFUERZO_EXPLICADOR` (`low`).
+
+**Primera corrida real (29 nov 2026, gpt-5.5):**
+- Tiempos: 42 s el crítico y 81 s en total. Quedó verificado tras un reintento.
+- El crítico detectó un cobro atrasado tratado como seguro, un ingreso con probabilidad 0,7, la concentración de pagos entre el 3 y el 6 de diciembre y el VPS con cobro fallido.
+- Los 3 escenarios que propuso fueron válidos.
+- **Matiz encontrado:** «retrasar» un ingreso ya atrasado lo vuelve a meter en la proyección, así que el escenario sale más optimista que el actual. El explicador lo advirtió; conviene modelar ese caso como `quitar_ingreso`.
