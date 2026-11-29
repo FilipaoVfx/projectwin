@@ -99,3 +99,60 @@ El token queda en `<PULSO_DIR_DATOS>/gmail/token.json`, con permisos `600` y fue
 ```
 
 Los enviados quedan anotados en `gmail/enviados.json` para no repetirlos; `--repetir` los vuelve a mandar.
+
+## El lector del radar
+
+[`app/stack/radar.py`](../app/stack/radar.py) escucha la bandeja y [`app/stack/rutas.py`](../app/stack/rutas.py) expone el resultado. Funciona en cuatro pasos:
+
+1. **Escucha.** Cada `PULSO_RADAR_INTERVALO_S` (60 s), busca en Gmail los correos nuevos que cumplen `PULSO_RADAR_CONSULTA` (por defecto, `in:inbox subject:"[pulso demo]"`). Gmail se lee con permiso de solo lectura. Cada correo se procesa una sola vez (el id de Gmail es la clave).
+2. **Interpreta.**
+   - Con **IA**: salida estructurada con el esquema `ESQUEMA_RECIBO`. El correo entra como *dato*; la instrucción dice que no obedezca órdenes que vengan dentro.
+   - Sin IA, o si falla, con **reglas** (`leer_reglas`). Entiende rótulos en inglés y español y montos como «$1,234.56» o «US$ 1.234,56».
+   - `PULSO_RADAR_LECTOR=auto|ia|reglas` elige el modo.
+3. **Las reglas deciden.**
+   - **Suscripción.** Cada correo se agrupa por servicio con una clave canónica. Por ejemplo, «KVM 2» y «VPS KVM 2» son `hostinger:kvm-2`, y la referencia nunca es un número de recibo.
+   - **Historial y estado.** El historial no tiene duplicados. El estado es `activa`, `por_renovar`, `pago_fallido`, `vencida`, `dejar_vencer` o `cancelada`.
+   - **Costo mensual normalizado.** Un plan anual cuenta /12; uno de 24 meses, /24; uno por uso, el promedio de 90 días.
+   - **Subida de precio.** Se avisa si sube más del 10 % y al menos 1 USD. La explicación compara los conceptos sin fechas y sin el impuesto, que es consecuencia y no causa.
+   - **Gemelo.** La suscripción entra como **obligación en USDT** (`origen: radar`, categoría `stack`), así la ven la proyección y el agente.
+4. **Avisa.** Publica en el bus el evento `stack` (`leyendo`, `recibo`, `suscripcion`, `reconstruido`) y pide una evaluación al agente.
+
+### Reglas del agente (dentro de `POST /agente/evaluar`)
+
+| Regla | Cuándo | Qué propone |
+|---|---|---|
+| **R8 Cobro cercano** | Una renovación pendiente o un pago fallido en los próximos 14 días. También un cobro con tarjeta en los próximos 3 días | Si faltan USDT para lo que viene, una **conversión** por lo que falta (pasa por el pacto y por tu OK). Si alcanzan, un aviso. Urgencia alta si el pago falló |
+| **R9 Subida de precio** | Más del 10 % frente al cobro anterior | Aviso con la causa: por ejemplo, «Nuevo: Compute Hours Micro — project 2 (10,00 USD)» |
+| **R10 Dominios** | Vence en 35 días o menos y no tiene renovación automática, o ya venció | Aceptar deja vencer el dominio (o lo recupera, si ya venció) y lo saca del plan |
+| **R11 Costo del stack** | Siempre que haya servicios | Hallazgo: «Tu stack cuesta X USD al mes (Y % de tus ingresos)» |
+
+Pulso **no paga con tarjeta**. Prevé los dólares, avisa y, si faltan, el agente propone convertir solo lo necesario. En modo real, esa conversión es la señal que llega a la app de Belo para firmar.
+
+### Rutas (`/stack`, con `X-Pulso-Clave`)
+
+| Ruta | Para qué |
+|---|---|
+| `GET /stack/resumen` | Costo mensual y anual, por categoría, por renovar, próximos cobros (30 días), alertas, peso en los ingresos y estado del lector |
+| `GET /stack/suscripciones` · `GET /stack/suscripciones/{id}` | Servicios detectados; el detalle incluye historial y recibos |
+| `POST /stack/suscripciones/{id}/decision` | `mantener`, `dejar_vencer`, `cancelada` o `recuperar` |
+| `GET /stack/recibos` · `GET /stack/recibos/{id}` | Correos leídos y lo que entendió el radar (`fuente`: `ia` o `reglas`) |
+| `GET /stack/recibos/{id}/original` | El correo tal como llegó. El HTML va **saneado**: sin scripts, marcos, formularios, manejadores de eventos ni enlaces `javascript:`. La app lo muestra en un `iframe` con `sandbox` |
+| `POST /stack/recibos/importar` | Importar un `.eml` sin pasar por Gmail |
+| `GET /stack/lector` · `POST /stack/lector/revisar` · `POST /stack/lector/reconstruir` | Estado del lector, revisar ahora, y rearmar el stack con lo ya leído (sin volver a llamar a la IA) |
+| `POST /stack/demo/en-vivo` | Solo en modo simulado. Manda a la bandeja un recibo con fecha de hoy (`recarga_openai`, `subida_vercel`, `dominio_por_vencer`, `pago_fallido_vps`). En unos 15 s aparece en la app |
+
+### Qué tan bien lee (29 nov 2026, 25 recibos del perfil)
+
+```bash
+.venv/bin/python -m app.stack.evaluar --lector reglas
+PULSO_IA_PROVEEDOR=cli .venv/bin/python -m app.stack.evaluar --lector ia
+```
+
+| Lector | Servicio | Tipo | Total | Fecha | Pagado | Vence | Próximo cobro | Referencia | Renov. automática | Tiempo |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Reglas | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | ~0 s |
+| IA (Claude, esfuerzo bajo) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % | 84 % → corregido* | 6,7 s por correo |
+
+\* La IA marcaba como automáticas las recargas de OpenAI, y tenía razón: el correo dice «we automatically recharged it». Se corrigió la respuesta esperada.
+
+Las reglas aciertan todo porque conocen este formato. La IA es la que generaliza a recibos reales de otros proveedores. Con los correos reales de Gmail aparecieron variaciones que las pruebas no mostraban, como el nombre del plan escrito de dos formas o el número de recibo como referencia. Ahora las corrigen reglas fijas y quedaron cubiertas por pruebas.

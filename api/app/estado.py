@@ -21,6 +21,7 @@ class Estado:
     ia = None  # Capa de IA
     gemelo = None  # Gemelo digital económico
     agente = None  # Agente económico
+    radar = None  # Radar del stack (lector de correos de cobro)
     auditor = None  # Registro de auditoría
 
 

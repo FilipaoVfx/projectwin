@@ -30,6 +30,7 @@ from .oauth import NoConectado, OAuthBelo
 from .operaciones import Almacen, Conflicto, Flujo, NoEncontrada
 from .pacto import Pacto
 from .simulado import BeloSimulado
+from .stack import rutas as rutas_stack
 from .tasas import Tasas
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -59,7 +60,13 @@ async def vida(_: FastAPI):
         sembrar()
     e.vigia = Vigia(e.belo, e.bus, a.intervalo_sondeo_s)
     e.vigia.iniciar()
+    from .stack.radar import Radar
+
+    e.radar = Radar()
+    if a.radar_activo:
+        e.radar.iniciar()
     yield
+    await e.radar.detener()
     e.vigia.detener()
     e.flujo.detener()
 
@@ -110,6 +117,7 @@ def con_clave(x_pulso_clave: Annotated[str | None, Header()] = None, clave: str 
 Protegido = Depends(con_clave)
 for modulo in (modulo_agente, modulo_economia, modulo_captura, modulo_grupos):
     app.include_router(modulo.router, dependencies=[Protegido])
+app.include_router(rutas_stack.router, dependencies=[Protegido])
 
 
 # ---------- errores con mensajes para la persona ----------
@@ -144,7 +152,8 @@ async def _no_encontrada(_: Request, exc: NoEncontrada):
 @app.exception_handler(NoEncontrado)
 async def _no_encontrado(_: Request, exc: NoEncontrado):
     nombres = {"obligaciones": "la obligación", "ingresos_esperados": "el ingreso esperado", "metas": "la meta", "grupos": "el grupo",
-               "recomendaciones": "la recomendación", "decisiones": "la decisión", "facturas": "la factura"}
+               "recomendaciones": "la recomendación", "decisiones": "la decisión", "facturas": "la factura",
+               "stack_suscripciones": "la suscripción", "stack_correos": "el correo"}
     return JSONResponse({"error": "no_encontrado", "mensaje": f"No existe {nombres.get(exc.coleccion, exc.coleccion)} {exc.doc_id}."}, status_code=404)
 
 

@@ -297,6 +297,10 @@ class Agente:
             log.info("R7 sin movimientos: %s", err)
 
         # Lo que ya no aplica deja de estar pendiente.
+        # R8–R11: el radar del stack (cobros que vienen o fallaron, subidas de precio, dominios, costo mensual).
+        if e.radar is not None:
+            e.radar.reglas(recomendar, hallazgos, saldos)
+
         for viejo in self.docs.listar("recomendaciones", lambda d: d["estado"] == "pendiente" and d.get("clave") not in vistas):
             viejo["estado"] = "vencida"
             self.docs.guardar("recomendaciones", viejo)
@@ -373,6 +377,9 @@ class Agente:
             self.docs.guardar("metas", meta)
             rec["estado"] = "ejecutada"
             resultado["meta"] = {**meta, "progreso": progreso_meta(meta)}
+        elif accion.get("tipo") == "stack_decision":
+            resultado["suscripcion"] = e.radar.decidir(accion["suscripcion_id"], accion["decision"])
+            rec["estado"] = "ejecutada"
         elif accion.get("tipo") == "marcar_recibido":
             ingreso = self.docs.obtener("ingresos_esperados", accion["ingreso_id"])
             ingreso.setdefault("recibidas", []).append(accion["fecha"])

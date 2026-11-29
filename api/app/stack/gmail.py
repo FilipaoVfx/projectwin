@@ -45,7 +45,7 @@ class ErrorGmail(RuntimeError):
 
 
 def _dir() -> Path:
-    d = Path(os.environ.get("PULSO_DIR_DATOS", "var")) / "gmail"
+    d = Path(os.environ.get("PULSO_GMAIL_DIR") or Path(os.environ.get("PULSO_DIR_DATOS", "var")) / "gmail")
     d.mkdir(parents=True, exist_ok=True, mode=0o700)
     return d
 
@@ -165,6 +165,12 @@ class Gmail:
         if esperada and p.get("emailAddress", "").lower() != esperada:
             raise ErrorGmail("El token es de otra cuenta. No se envió ni leyó nada.")
         return p
+
+    def original(self, mensaje_id: str) -> bytes:
+        crudo = self._pedir("GET", f"/messages/{mensaje_id}", params={"format": "raw"}).get("raw", "")
+        if not crudo:
+            raise ErrorGmail("Gmail no devolvió el correo original.")
+        return base64.urlsafe_b64decode(crudo + "=" * (-len(crudo) % 4))
 
     def enviar(self, mensaje) -> str:
         crudo = base64.urlsafe_b64encode(bytes(mensaje)).decode()

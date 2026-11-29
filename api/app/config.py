@@ -56,6 +56,12 @@ class Ajustes(BaseSettings):
     # Sembrar datos de demostración (persona, obligaciones, facturas, un grupo) al arrancar en modo simulado.
     sembrar_demo: bool = True
 
+    # Radar del stack: lee de Gmail los correos de cobro de servicios (ver app/stack y docs/stack.md).
+    radar_activo: bool = True  # escucha solo si hay un token de Gmail en <dir_datos>/gmail
+    radar_intervalo_s: float = 60
+    radar_consulta: str = 'in:inbox subject:"[pulso demo]"'
+    radar_lector: Literal["auto", "ia", "reglas"] = "auto"  # auto: IA y, si no hay, reglas
+
 
 @lru_cache
 def ajustes() -> Ajustes:

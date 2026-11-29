@@ -263,7 +263,7 @@ def openai_recarga(fecha: date, umbral: Decimal = Decimal("5.00"), objetivo: Dec
     return Recibo(
         "openai", "recibo", "recarga", fecha, "API credits (auto-recharge)", [Linea("API credits — auto-recharge", monto, "Prepaid credits")], "uso",
         f"Your API credit balance fell below {dinero(umbral, 'en')}, so we automatically recharged it to {dinero(objetivo, 'en')}.",
-        iva=iva, notas=["Credits expire one year after purchase and are non-refundable."],
+        renovacion_automatica=True, iva=iva, notas=["Credits expire one year after purchase and are non-refundable."],
     )
 
 
@@ -274,9 +274,9 @@ def hostinger(tipo: str, fecha: date, plan_id: str, vence: date, iva: bool = Tru
     if tipo == "compra":
         precio = p["precio"]
         return Recibo(
-            "hostinger", "recibo", "compra", fecha, p["nombre"],
+            "hostinger", "factura", "compra", fecha, p["nombre"],  # Hostinger genera una factura por cada pago completado
             [Linea(f"{p['nombre']} — {meses} meses", _r(precio * meses), f"{dinero(precio, 'es')}/mes · pago por adelantado")], "24_meses",
-            f"Gracias por tu compra. Tu {p['nombre']} queda activo hasta el {fecha_txt(vence, 'es')}.",
+            f"Gracias por tu compra. Tu {p['nombre']} queda activo hasta el {fecha_txt(vence, 'es')}. La renovación automática está activa.",
             periodo=(fecha, vence - timedelta(days=1)), vence=vence, renovacion_automatica=True, iva=iva,
         )
     renovacion = p["renovacion"]
@@ -316,7 +316,7 @@ def dominio(tipo: str, fecha: date, nombre: str, vence: date, automatica: bool, 
             "godaddy", "aviso_vencido", "vencido", fecha, "Dominio .com", lineas, "anual",
             f"Tu dominio {nombre} venció el {fecha_txt(vence, 'es')} y dejó de funcionar. Todavía puedes recuperarlo: entra a tu cuenta, "
             "abre Mis productos, busca el dominio y elige Renovar.",
-            pagado=False, vence=vence, referencia=nombre, renovacion_automatica=automatica, iva=iva,
+            pagado=False, vence=vence, referencia=nombre, renovacion_automatica=None, iva=iva,
         )
     dias = (vence - fecha).days
     estado = "activa: lo cobraremos antes de que venza" if automatica else "desactivada: si no lo renuevas, lo perderás"
@@ -362,6 +362,19 @@ def perfil_indie_hacker(hoy: date, iva: bool = True) -> list[Recibo]:
 PERFILES = {"indie_hacker": perfil_indie_hacker}
 
 
+def en_vivo(caso: str, hoy: date) -> Recibo:
+    """Un recibo con fecha de hoy para mostrar en la demo cómo llega, lo lee el radar y aparece en la app."""
+    if caso == "recarga_openai":
+        return openai_recarga(hoy)
+    if caso == "dominio_por_vencer":
+        return dominio("aviso", hoy, "lanzamiento-beta.com", hoy + timedelta(days=7), False)
+    if caso == "pago_fallido_vps":
+        return hostinger("fallido", hoy, "kvm2", hoy + timedelta(days=14))
+    if caso == "subida_vercel":
+        return vercel(hoy, "mi-saas", asientos_extra=2, uso_extra=Decimal("12.40"), precio_anterior=Decimal("47.60"))
+    raise ValueError(f"Caso desconocido: {caso}")
+
+
 # ---------- correo ----------
 
 
@@ -373,7 +386,7 @@ def asunto(r: Recibo) -> str:
         ("supabase", "factura"): lambda: f"Your Supabase invoice for {mes}",
         ("vercel", "recibo"): lambda: f"Your Vercel receipt for {mes}",
         ("copilot", "recibo"): lambda: "[GitHub] Payment Receipt",
-        ("hostinger", "recibo"): lambda: f"Tu factura de Hostinger: {r.plan}",
+        ("hostinger", "factura"): lambda: f"Tu factura de Hostinger: {r.plan}",
         ("hostinger", "aviso_renovacion"): lambda: f"Factura de renovación: tu {r.plan} vence el {fecha_txt(r.vence, 'es')}",
         ("hostinger", "pago_fallido"): lambda: f"No pudimos renovar tu {r.plan}",
         ("godaddy", "recibo"): lambda: f"Recibo de renovación de {r.referencia}",
